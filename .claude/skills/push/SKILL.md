@@ -1,9 +1,9 @@
 ---
-name: ship
+name: push
 description: Commit and push prototype kit changes in this repo — check what changed, verify edited pages on the user's running dev server, stage only the right files, write a commit message in the repo's style and push. Use whenever the user says "ship it", "ship this", "commit and push", "push this up", "save this to GitHub", or otherwise asks to commit and/or push work in the FCP single front door prototype.
 ---
 
-# Ship
+# Push
 
 Commits and pushes work in this GOV.UK Prototype Kit repo. The prototype is shared with designers and researchers who pull `main` and run it, so a push should never break a page, carry someone's local settings, or sweep up files the user didn't mean to share.
 
