@@ -1,0 +1,567 @@
+{#
+  Design history for v18/1.3.1. Built from app/views/_templates/design-history.html.
+  Covers comparing any 2 dates of a land parcel, the Valid from and Valid to headings, and
+  the pattern fill option for land covers.
+#}
+
+{% extends "layouts/main-rebrand.html" %}
+
+{% set pageName = "Design history" %}
+
+{%- block beforeContent -%}
+<nav class="govuk-breadcrumbs" aria-label="Breadcrumb">
+  <ol class="govuk-breadcrumbs__list">
+    <li class="govuk-breadcrumbs__list-item">
+      <a class="govuk-breadcrumbs__link" href="/index">Single front door prototypes</a>
+    </li>
+    <li class="govuk-breadcrumbs__list-item">
+      <a class="govuk-breadcrumbs__link" href="../index">V18</a>
+    </li>
+  </ol>
+</nav>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <h1 class="govuk-heading-xl">
+      <span class="govuk-caption-xl">Design history</span>
+      Land summary v1.3.1
+    </h1>
+  </div>
+
+  <div class="govuk-grid-column-two-thirds">
+
+    <h2 class="govuk-heading-s">Contents</h2>
+
+    <ol class="govuk-list govuk-list--number">
+      <li>
+        <a class="govuk-link" href="#ui-changes">UI changes</a>
+        <ul class="govuk-list govuk-!-margin-top-1 govuk-!-margin-left-4">
+          <li><a class="govuk-link" href="#compare-any-2-dates">Comparing any 2 dates</a></li>
+          <li><a class="govuk-link" href="#valid-from-and-to">Valid from and Valid to</a></li>
+          <li><a class="govuk-link" href="#land-cover-fills">Land cover fills</a></li>
+        </ul>
+      </li>
+      <li><a class="govuk-link" href="#testing-next">What we're testing next</a></li>
+      <li>
+        <a class="govuk-link" href="#reference">Reference</a>
+        <ul class="govuk-list govuk-!-margin-top-1 govuk-!-margin-left-4">
+          <li><a class="govuk-link" href="#real-and-mocked">What's real and what's mocked</a></li>
+          <li><a class="govuk-link" href="#land-cover-patterns">Land cover patterns</a></li>
+          <li><a class="govuk-link" href="#accessibility-checks">Accessibility checks</a></li>
+        </ul>
+      </li>
+    </ol>
+
+  </div>
+
+  <div class="govuk-grid-column-one-third">
+    <aside role="complementary">
+      {# Labels stacked above their values, so they don't wrap in the narrow column. #}
+      <dl class="govuk-!-margin-top-0 govuk-!-margin-bottom-6">
+        <dt class="govuk-body govuk-!-font-weight-bold govuk-!-margin-bottom-1">Date</dt>
+        <dd class="govuk-body govuk-!-margin-left-0">November 2026</dd>
+        <dt class="govuk-body govuk-!-font-weight-bold govuk-!-margin-bottom-1">Responds to</dt>
+        <dd class="govuk-body govuk-!-margin-left-0"><a class="govuk-link" href="research-1-1">Round 10 of user research</a></dd>
+        <dd class="govuk-body govuk-!-margin-left-0">Feedback on solid land cover fills</dd>
+        <dt class="govuk-body govuk-!-font-weight-bold govuk-!-margin-bottom-1">Status</dt>
+        <dd class="govuk-body govuk-!-margin-left-0">Not tested with users yet</dd>
+      </dl>
+
+      <h2 class="govuk-heading-s">Other iterations</h2>
+      <ul class="govuk-list">
+        <li><a class="govuk-link" href="design-history-1-3">Previous: v1.3</a></li>
+      </ul>
+    </aside>
+  </div>
+</div>
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+
+    <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
+
+    <h2 class="govuk-heading-l" id="ui-changes">UI changes</h2>
+
+    <h3 class="govuk-heading-m" id="compare-any-2-dates">Comparing any 2 dates</h3>
+
+    <p>In v1.3, you could look at one past date of a parcel at a time, against the current version. In v1.3.1, a Historical tab lets you look at any date, or compare any 2 on one map.</p>
+
+    <p>Parcels with history open this page from the land summary. Parcels without history open the parcel page, as in v1.3.</p>
+
+    <ul class="govuk-list govuk-list--bullet">
+      <li><a class="govuk-link" href="../1.3.1/view-land-parcel-compare-dates?parcel=SK40623814">Land parcel SK4062 3814, which has 3 earlier dates</a></li>
+    </ul>
+
+    <h4 class="govuk-heading-s">Before: v1.3</h4>
+    <img src="/public/images/design-history/v18/1-3-1/dates-list-1-3.webp" alt="v1.3 parcel page for SK4062 3814. Show on the map radios sit above Current details and Previous details tabs. The Previous details tab lists 3 dates as links under the heading Parcel updated." class="design-history govuk-!-margin-top-0 govuk-!-margin-bottom-4">
+    <ul class="govuk-list govuk-list--bullet">
+      <li>Show on the map radios chose whether the map showed the current or a previous version</li>
+      <li>the Previous details tab listed past dates as links under Parcel updated</li>
+      <li>choosing a date replaced the list with that date's details, with a link back to the list</li>
+      <li>you could only compare a past date with the current version</li>
+    </ul>
+
+    <h4 class="govuk-heading-s">After: v1.3.1, one date</h4>
+    <img src="/public/images/design-history/v18/1-3-1/historical-one-date.webp" alt="v1.3.1 parcel page for SK4062 3814 on the Historical tab. A table lists 4 dates with checkboxes, Valid from, Valid to and area. 1 January 2016 is ticked, and the map and details below show that date." class="design-history govuk-!-margin-top-0 govuk-!-margin-bottom-4">
+
+    <h4 class="govuk-heading-s">After: v1.3.1, comparing 2 dates</h4>
+    <img src="/public/images/design-history/v18/1-3-1/historical-compare.webp" alt="The same page comparing 1 January 2010 with 1 January 2016. Below the Compare button, a slider sits between the 2 dates, and a table lists each land cover's area on both dates. The map shows both boundaries." class="design-history govuk-!-margin-top-0 govuk-!-margin-bottom-4">
+
+    <ul class="govuk-list govuk-list--bullet">
+      <li>Current and Historical tabs replace the radios and the Current details and Previous details tabs</li>
+      <li>the map follows the open tab</li>
+      <li>the Historical tab lists every date in a table, newest first, with its Valid from and Valid to dates and area</li>
+      <li>each date has a checkbox, and the tab opens with the newest past date ticked</li>
+      <li>ticking 1 date shows it on the map, with its details in the same tables as the Current tab</li>
+      <li>ticking 2 and pressing Compare shows both on one map, with a slider that fades between them</li>
+      <li>going back to the Historical tab from Current restores the dates and the slider</li>
+    </ul>
+
+    <h4 class="govuk-heading-s">What the Historical tab shows</h4>
+    <table class="govuk-table">
+      <thead class="govuk-table__head">
+        <tr class="govuk-table__row">
+          <th scope="col" class="govuk-table__header">Dates ticked</th>
+          <th scope="col" class="govuk-table__header">What it shows</th>
+        </tr>
+      </thead>
+      <tbody class="govuk-table__body">
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">1</th>
+          <td class="govuk-table__cell">That date alone on the map, straight away. Its summary and land covers sit under an inset: Valid to and the date, or Updated and the date for the current version. Hedgerows show as Not available for past dates.</td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">2, then Compare</th>
+          <td class="govuk-table__cell">Both dates on the map, with the fade slider. A table gives each land cover's area on both dates, with a dash where a land cover is not on one of them. If nothing differs, an inset says No differences in area or land cover between these dates.</td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">None, or 3 or more</th>
+          <td class="govuk-table__cell">No change to the map. With none, Compare stays disabled. With 3 or more, Compare shows the error Select 2 dates.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4 class="govuk-heading-m">Why we changed it</h4>
+
+    <dl class="govuk-summary-list">
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Problem</dt>
+        <dd class="govuk-summary-list__value">Comparing versions was not yet easy, and 5 of 7 participants were not confident they had found all the changes (<a class="govuk-link" href="research-1-1#task-outcomes">research on v1.1</a>). In v1.3 you could only compare a past date with today, but parcels can have several past dates.</dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">We believe</dt>
+        <dd class="govuk-summary-list__value">Letting users compare any 2 dates will help them find when a parcel changed, not only that it is different now.</dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">We'll know if</dt>
+        <dd class="govuk-summary-list__value">Participants can find the dates between which a parcel's area changed, and compare 2 past dates without help.</dd>
+      </div>
+    </dl>
+
+    <p>The fade slider is the one from v1.2 (see <a class="govuk-link" href="design-history-1-2#compare-single-map">comparing land parcel versions on a single map</a>).</p>
+
+    <h4 class="govuk-heading-s">Open questions</h4>
+
+    <ul class="govuk-list govuk-list--bullet">
+      <li>whether a table of checkboxes makes it clear you can pick 2 dates</li>
+      <li>whether it's clear that 1 tick shows a date straight away but 2 need Compare</li>
+      <li>the hint Select 2 options to compare land parcels may need clearer wording</li>
+      <li>dates where nothing changed are still listed: we may merge them once the data provider confirms what they mean</li>
+      <li>on narrow screens the tabs stack, so the map does not follow a tab: it changes when a date is ticked or Compare is pressed</li>
+    </ul>
+
+    <details class="govuk-details">
+      <summary class="govuk-details__summary">
+        <span class="govuk-details__summary-text">Accessibility</span>
+      </summary>
+      <div class="govuk-details__text">
+        <p>Each checkbox has a hidden label that names its dates, such as Compare 1 January 2016 to 1 May 2017. The checkboxes keep a 44px touch target without making the rows taller.</p>
+        <p>When a comparison loads, its heading, Land parcel comparison, is announced with both dates. The slider has a hidden label, Fade between dates. The dates under the slider are hidden from screen readers, because the heading gives them.</p>
+        <p>Compare is disabled until 2 dates are ticked. The GOV.UK Design System advises against disabled buttons, so this needs testing.</p>
+      </div>
+    </details>
+
+    <details class="govuk-details">
+      <summary class="govuk-details__summary">
+        <span class="govuk-details__summary-text">Technical notes</span>
+      </summary>
+      <div class="govuk-details__text">
+        <p>v1.3.1 is a copy of v1.3. The page is <code>view-land-parcel-compare-dates</code>, built on <code>_compare-single-map.html</code>.</p>
+        <p>The later date goes in the template's current slot and the earlier date in its previous slot, whichever was ticked first (<code>loadComparedPair</code>). If 2 loads overlap, only the latest is shown.</p>
+        <p>Earlier dates come from the RPA data snapshot. Their shapes are moved about 2m to line up with the current boundaries from the API.</p>
+        <p>The dates table uses GOV.UK's 16px text size so it fits a narrower sidebar, for example with Windows display scaling. Where there is still no room, it wraps.</p>
+        <p>v1.3.1 keeps its own SBI in the session (<code>sbiV18_131</code>), so <code>?sbi=</code> does not change other versions.</p>
+      </div>
+    </details>
+
+
+    <h3 class="govuk-heading-m" id="valid-from-and-to">Valid from and Valid to</h3>
+
+    <p>The dates table uses Valid from and Valid to headings, instead of v1.3's Parcel updated. A date in the data doesn't always mean anything changed on the ground.</p>
+
+    <p>Dates are shown exactly as the data has them. A version's Valid to date is usually the same as the next version's Valid from date.</p>
+
+    <dl class="govuk-summary-list">
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Problem</dt>
+        <dd class="govuk-summary-list__value">In the data snapshot, 448 of 617 versions start on 1 January, and some new versions have no change in area or land cover. A farmer may know nothing happened on that date.</dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">We believe</dt>
+        <dd class="govuk-summary-list__value">Neutral headings will stop the page claiming a change that users know did not happen.</dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">We'll know if</dt>
+        <dd class="govuk-summary-list__value">Participants don't read a Valid from date as the day their land changed.</dd>
+      </div>
+    </dl>
+
+    <h4 class="govuk-heading-s">Open questions</h4>
+
+    <ul class="govuk-list govuk-list--bullet">
+      <li>we're waiting for the data provider to confirm what a Valid from date means: when the land changed, when RPA recorded it, or when it took effect for schemes</li>
+    </ul>
+
+
+    <h3 class="govuk-heading-m" id="land-cover-fills">Land cover fills</h3>
+
+    <p>In v1.3, land covers were solid colour fills. v1.3.1 adds a pattern option: each land cover is a coloured pattern with no fill, so the aerial image or map shows through.</p>
+
+    <p>Solid fills stay the default, so we can compare the 2. Add <code>?fill=pattern</code> to any 1.3.1 map page to turn patterns on, and <code>?fill=solid</code> to turn them off. The choice stays on as you move between pages in the same browser tab.</p>
+
+    <ul class="govuk-list govuk-list--bullet">
+      <li><a class="govuk-link" href="../1.3.1/view-land-parcel?parcel=SK40626919&amp;fill=pattern">Land parcel SK4062 6919 with pattern fills</a></li>
+      <li><a class="govuk-link" href="../1.3.1/view-land-parcel?parcel=SK40626919&amp;fill=solid">Land parcel SK4062 6919 with solid fills</a></li>
+    </ul>
+
+    <h4 class="govuk-heading-s">Before: solid fills</h4>
+    <img src="/public/images/design-history/v18/1-3-1/land-cover-solid-satellite.webp" alt="Land parcel SK4062 6919 on the Satellite map. Permanent Grassland and Woodland are pale solid fills with black hatching, which hide the aerial image." class="design-history govuk-!-margin-top-0 govuk-!-margin-bottom-4">
+    <ul class="govuk-list govuk-list--bullet">
+      <li>a solid colour for each land cover</li>
+      <li>black hatching on top of the colour for 8 land covers: Arable Land, Permanent Grassland, Woodland, Scrub - Ungrazeable and 4 building and yard types</li>
+      <li>the fill hides the aerial image underneath</li>
+    </ul>
+
+    <h4 class="govuk-heading-s">After: pattern fills on the Satellite map</h4>
+    <img src="/public/images/design-history/v18/1-3-1/land-cover-pattern-satellite.webp" alt="The same parcel with pattern fills on the Satellite map. Permanent Grassland is light green vertical lines and Woodland is white dots, with the trees visible between them. The Key is open and shows both patterns." class="design-history govuk-!-margin-top-0 govuk-!-margin-bottom-4">
+
+    <h4 class="govuk-heading-s">After: pattern fills on the Outdoor map</h4>
+    <img src="/public/images/design-history/v18/1-3-1/land-cover-pattern-outdoor.webp" alt="The same parcel with pattern fills on the Outdoor map. Permanent Grassland is dark green vertical lines and Woodland is dark green dots." class="design-history govuk-!-margin-top-0 govuk-!-margin-bottom-4">
+
+    <ul class="govuk-list govuk-list--bullet">
+      <li>19 common land covers have their own pattern and colour (see <a class="govuk-link" href="#land-cover-patterns">land cover patterns</a>)</li>
+      <li>other land covers get a pattern picked from their name, and their LSM colour</li>
+      <li>each land cover has 2 colours: a bright one for the Satellite map and a dark one for the Outdoor and Light maps</li>
+      <li>the colour changes when you change the base map</li>
+      <li>a 2px outline in the pattern colour marks the edge of each land cover</li>
+      <li>the Key shows each land cover's pattern</li>
+      <li>on the compare dates page, both dates use patterns and the earlier date is faded, as with solid fills</li>
+    </ul>
+
+    <h4 class="govuk-heading-m">Why we changed it</h4>
+
+    <p>We had feedback on the solid fills in v1.3.1 and were asked if there was an alternative using fill patterns, as in the interactive map's <a class="govuk-link" href="https://defra.github.io/interactive-map/examples/add-polygons">add polygons example</a>.</p>
+
+    <p>Our first version used dark pattern colours. On the Satellite map, which is the default, they were almost invisible, especially over woodland. That's why each land cover now has a colour for each type of base map.</p>
+
+    <dl class="govuk-summary-list">
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Problem</dt>
+        <dd class="govuk-summary-list__value">Solid fills hide the aerial image under each land cover.</dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">We believe</dt>
+        <dd class="govuk-summary-list__value">Pattern fills will let users check a land cover against the aerial image while still telling land covers apart.</dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">We'll know if</dt>
+        <dd class="govuk-summary-list__value">Participants can match each land cover on the map to its row in the Land covers table, on both the Satellite and Outdoor maps, and use the aerial image to check it.</dd>
+      </div>
+    </dl>
+
+    <h4 class="govuk-heading-s">Open questions</h4>
+
+    <ul class="govuk-list govuk-list--bullet">
+      <li>the map has 8 built-in patterns, so some land covers share a pattern and only their colour tells them apart</li>
+      <li>whether 2 dates of patterns get too busy when they overlap on the compare dates page</li>
+      <li>whether thin pattern lines are clear enough when zoomed out to a whole farm</li>
+      <li>the colours are a first attempt and need a designer to review them</li>
+    </ul>
+
+    <details class="govuk-details">
+      <summary class="govuk-details__summary">
+        <span class="govuk-details__summary-text">Accessibility</span>
+      </summary>
+      <div class="govuk-details__text">
+        <p>Patterns give land covers a second difference besides colour, which solid fills don't have. Land covers that share a pattern still rely on colour alone.</p>
+        <p>We have not checked the pattern colours for contrast against the Satellite or Outdoor maps.</p>
+      </div>
+    </details>
+
+    <details class="govuk-details">
+      <summary class="govuk-details__summary">
+        <span class="govuk-details__summary-text">Technical notes</span>
+      </summary>
+      <div class="govuk-details__text">
+        <p>The switch, patterns and colours are in <code>app/assets/javascripts/map/land-cover-fill.js</code>. Both 1.3.1 map pages load it, and 1.3.2 has the same switch because it was copied from 1.3.1.</p>
+        <p>The built-in patterns are cross hatch, diagonal cross hatch, forward diagonal hatch, backward diagonal hatch, horizontal hatch, vertical hatch, dot and diamond. The map also accepts custom SVG patterns if we need more.</p>
+        <p>Each colour is set as a pair keyed by base map, and the map picks the one for the base map on screen.</p>
+        <p>The map names each pattern image by its pattern and colours. On the compare dates page, the earlier date's patterns use a different spelling of a transparent background, so the 2 dates don't try to add the same image.</p>
+        <p>In pattern mode, the colour panel (<code>?colours</code>) hides the land cover colours and the pattern line colour, and saves its settings separately from solid mode.</p>
+      </div>
+    </details>
+
+
+    <h2 class="govuk-heading-l" id="testing-next">What we're testing next</h2>
+
+    <p>v1.3.1 has not been tested with users. In the next round of research, we want to find out whether participants can:</p>
+
+    <ul class="govuk-list govuk-list--bullet">
+      <li>find the dates between which a parcel's area changed, and compare 2 past dates without help</li>
+      <li>read a Valid from date without taking it as the day their land changed</li>
+      <li>match each land cover on the map to its row in the Land covers table, on both the Satellite and Outdoor maps, with pattern fills</li>
+      <li>use the aerial image to check a land cover</li>
+    </ul>
+
+    <h3 class="govuk-heading-m">Riskiest assumption</h3>
+
+    <p>That users want to compare 2 past dates, not only a past date with today. We'll test it by asking participants when a parcel changed, which needs 2 past dates.</p>
+
+    <p>For pattern fills: that seeing the aerial image through a land cover is worth having less colour on the map. We'll test it by showing participants the same parcel with solid fills and with pattern fills.</p>
+
+    <h3 class="govuk-heading-m">What would change our mind</h3>
+
+    <ul class="govuk-list govuk-list--bullet">
+      <li>participants only ever compare a past date with the current version</li>
+      <li>participants can't work out how to compare 2 dates from the checkboxes</li>
+      <li>participants find it harder to tell land covers apart with patterns than with solid fills</li>
+      <li>participants don't look at the aerial image under a land cover</li>
+    </ul>
+
+
+    <h2 class="govuk-heading-l" id="reference">Reference</h2>
+
+    <h3 class="govuk-heading-m" id="real-and-mocked">What's real and what's mocked</h3>
+
+    <table class="govuk-table app-status-table">
+      <colgroup>
+        <col style="width: 33%">
+        <col>
+        <col style="width: 1%">
+      </colgroup>
+      <thead class="govuk-table__head">
+        <tr class="govuk-table__row">
+          <th scope="col" class="govuk-table__header">Data</th>
+          <th scope="col" class="govuk-table__header">Source</th>
+          <th scope="col" class="govuk-table__header">Status</th>
+        </tr>
+      </thead>
+      <tbody class="govuk-table__body">
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">Current parcel, land covers and hedgerows</th>
+          <td class="govuk-table__cell">RPA public API, read when the page loads</td>
+          <td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--green">Live</strong></td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">Earlier dates</th>
+          <td class="govuk-table__cell">RPA data snapshot stored with the prototype. It covers 11 parcels of SBI 112965195 that have earlier versions. The other parcels show no history.</td>
+          <td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--blue">Snapshot</strong></td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">Hedgerows on earlier dates</th>
+          <td class="govuk-table__cell">Not in the snapshot, so shown as Not available</td>
+          <td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">Not available</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3 class="govuk-heading-m" id="land-cover-patterns">Land cover patterns</h3>
+
+    <p>The 19 land covers with their own pattern. Other land covers use their colour from the <a class="govuk-link" href="land-cover-colours">land cover colours (LSM) reference</a>, darkened on the Outdoor and Light maps.</p>
+
+  </div>
+</div>
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
+    <table class="govuk-table">
+      <thead class="govuk-table__head">
+        <tr class="govuk-table__row">
+          <th scope="col" class="govuk-table__header">Land cover</th>
+          <th scope="col" class="govuk-table__header">Pattern</th>
+          <th scope="col" class="govuk-table__header">Satellite map</th>
+          <th scope="col" class="govuk-table__header">Outdoor and Light maps</th>
+        </tr>
+      </thead>
+      <tbody class="govuk-table__body">
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">Arable Land</th>
+          <td class="govuk-table__cell">Horizontal hatch</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #ffdd00"></span>#ffdd00</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #8a6d00"></span>#8a6d00</td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">Permanent Grassland</th>
+          <td class="govuk-table__cell">Vertical hatch</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #8cf26b"></span>#8cf26b</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #00703c"></span>#00703c</td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">Temporary Grass</th>
+          <td class="govuk-table__cell">Forward diagonal hatch</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #d9f27a"></span>#d9f27a</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #4f7a28"></span>#4f7a28</td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">Land Lying Fallow</th>
+          <td class="govuk-table__cell">Backward diagonal hatch</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #f2c98a"></span>#f2c98a</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #7a5c2e"></span>#7a5c2e</td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">Permanent Crops</th>
+          <td class="govuk-table__cell">Diamond</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #eaa8ff"></span>#eaa8ff</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #7b2d8e"></span>#7b2d8e</td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">Woodland</th>
+          <td class="govuk-table__cell">Dot</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #ffffff"></span>#ffffff</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #1e5020"></span>#1e5020</td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">Scrub - Ungrazeable</th>
+          <td class="govuk-table__cell">Diamond</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #ffa070"></span>#ffa070</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #a2421b"></span>#a2421b</td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">Farm Building</th>
+          <td class="govuk-table__cell">Cross hatch</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #c9b8ff"></span>#c9b8ff</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #4c2c92"></span>#4c2c92</td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">Farmyards</th>
+          <td class="govuk-table__cell">Diagonal cross hatch</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #e8d4b0"></span>#e8d4b0</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #5f4b3a"></span>#5f4b3a</td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">Hard Standings</th>
+          <td class="govuk-table__cell">Diagonal cross hatch</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #e0e0e0"></span>#e0e0e0</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #505a5f"></span>#505a5f</td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">Residential dwelling, House</th>
+          <td class="govuk-table__cell">Cross hatch</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #ff7b6b"></span>#ff7b6b</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #b3261e"></span>#b3261e</td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">Residential Gardens</th>
+          <td class="govuk-table__cell">Dot</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #b4f07a"></span>#b4f07a</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #4f8a10"></span>#4f8a10</td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">Drain/Ditch/Dyke</th>
+          <td class="govuk-table__cell">Horizontal hatch</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #5ecbff"></span>#5ecbff</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #1d70b8"></span>#1d70b8</td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">Rivers and streams type 2</th>
+          <td class="govuk-table__cell">Horizontal hatch</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #9fdcff"></span>#9fdcff</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #12436d"></span>#12436d</td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">Rivers and streams type 3</th>
+          <td class="govuk-table__cell">Forward diagonal hatch</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #9fdcff"></span>#9fdcff</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #12436d"></span>#12436d</td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">Pond</th>
+          <td class="govuk-table__cell">Dot</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #5ecbff"></span>#5ecbff</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #1d70b8"></span>#1d70b8</td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">Roads</th>
+          <td class="govuk-table__cell">Backward diagonal hatch</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #ffffff"></span>#ffffff</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #0b0c0c"></span>#0b0c0c</td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">Metalled track</th>
+          <td class="govuk-table__cell">Forward diagonal hatch</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #d0d0d0"></span>#d0d0d0</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #383f43"></span>#383f43</td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">Track - Natural Surface</th>
+          <td class="govuk-table__cell">Dot</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #ffc266"></span>#ffc266</td>
+          <td class="govuk-table__cell"><span style="display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; border: 1px solid #b1b4b6; background: #8a5a00"></span>#8a5a00</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+
+    <h3 class="govuk-heading-m" id="accessibility-checks">Accessibility checks</h3>
+
+    <p>We have not checked v1.3.1 for accessibility yet.</p>
+
+    <table class="govuk-table app-status-table">
+      <colgroup>
+        <col style="width: 33%">
+        <col>
+        <col style="width: 1%">
+      </colgroup>
+      <thead class="govuk-table__head">
+        <tr class="govuk-table__row">
+          <th scope="col" class="govuk-table__header">Check</th>
+          <th scope="col" class="govuk-table__header">Notes</th>
+          <th scope="col" class="govuk-table__header">Result</th>
+        </tr>
+      </thead>
+      <tbody class="govuk-table__body">
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">Keyboard only</th>
+          <td class="govuk-table__cell">Tabs, dates table, Compare button and fade slider</td>
+          <td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">Not checked</strong></td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">Screen reader</th>
+          <td class="govuk-table__cell">Checkbox labels and the comparison heading announced when a comparison loads</td>
+          <td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">Not checked</strong></td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">Colour contrast</th>
+          <td class="govuk-table__cell">Pattern colours against the Satellite, Outdoor and Light maps</td>
+          <td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">Not checked</strong></td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">Colour alone</th>
+          <td class="govuk-table__cell">Land covers that share a pattern are told apart by colour only</td>
+          <td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">Not checked</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+</div>
+
+{% endblock %}
