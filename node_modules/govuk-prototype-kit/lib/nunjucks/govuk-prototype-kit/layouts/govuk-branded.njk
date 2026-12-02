@@ -14,12 +14,24 @@
 {% endblock %}
 
 {% block header %}
-  {{ govukHeader({
-    homepageUrl: "/",
-    serviceName: serviceName,
-    serviceUrl: "/",
-    containerClasses: "govuk-width-container"
-  }) }}
+  {% if pluginVersionSatisfies('govuk-frontend', '>=6.0.0') %}
+    {{ super() }}
+  {% else %}
+    {{ govukHeader({
+      homepageUrl: "/",
+      serviceName: serviceName if not useServiceNavigation,
+      serviceUrl: serviceUrl if not useServiceNavigation,
+      containerClasses: "govuk-width-container"
+    }) }}
+    {% if useServiceNavigation %}
+      {{
+        govukServiceNavigation({
+          serviceName: serviceName,
+          serviceUrl: serviceUrl
+        })
+      }}
+    {% endif %}
+  {% endif %}
 {% endblock %}
 
 {% if (GOVUKPrototypeKit.isDevelopment) %}
@@ -41,13 +53,29 @@
   ] %}
 {% endif %}
 
-{% block footer %}
+{# 
+  Because the macro is used inside `set` rather than a `block`
+  `govukFooter` needs to be explicitly imported
+#}
+{% from 'govuk/components/footer/macro.njk' import govukFooter %}
+{% set govukFooterHtml %}
   {{ govukFooter({
     meta: {
       items: footerItems,
       visuallyHiddenTitle: "Footer links"
     }
   }) }}
+{% endset %}
+
+{# Override only the GOV.UK Footer component for GOV.UK Frontend >=6.0.0 #}
+{% block govukFooter %}{{govukFooterHtml | safe}}{% endblock %}
+
+{% block footer %}
+  {% if pluginVersionSatisfies('govuk-frontend', '>=6.0.0') %}
+    {{ super() }}
+  {% else %}
+    {{govukFooterHtml | safe }}
+  {% endif %}
 {% endblock %}
 
 {% block bodyEnd %}

@@ -2,7 +2,6 @@
 const path = require('path')
 
 // npm dependencies
-const del = require('del')
 const fse = require('fs-extra')
 const fs = require('fs')
 const sass = require('sass')
@@ -16,6 +15,7 @@ const {
   libSassDir,
   tmpDir,
   tmpSassDir,
+  publicDir,
   publicCssDir,
   shadowNunjucksDir,
   backupNunjucksDir,
@@ -26,6 +26,7 @@ const { startPerformanceTimer, endPerformanceTimer } = require('./utils/performa
 const { verboseLog } = require('./utils/verboseLogger')
 const { govukFrontendPaths } = require('./govukFrontendPaths')
 const { hasRestartedAfterError } = require('./sync-changes')
+const { pluginVersionSatisfies } = require('./plugins/packages')
 
 let nodemonInstance
 
@@ -51,7 +52,6 @@ function generateAssetsSync () {
   plugins.setPluginsByType()
   clean()
   sassKitFrontendDependency()
-  sassLegacyPatterns()
   sassPlugins()
   sassErrorPage()
   autoImportComponentsSync()
@@ -63,20 +63,13 @@ function generateAssetsSync () {
   endPerformanceTimer('generateAssetsSync', timer)
 }
 
-function cleanNunjucks () {
-  cleanShadowNunjucks()
-  cleanBackupNunjucks()
-}
-function cleanShadowNunjucks () {
-  del.sync(shadowNunjucksDir)
-}
-function cleanBackupNunjucks () {
-  del.sync(backupNunjucksDir)
-}
-
 function clean () {
-  cleanNunjucks()
-  del.sync(['public/**', '.tmp/sass/**', '.port.tmp', '.tmp/port.tmp'])
+  [
+    shadowNunjucksDir,
+    backupNunjucksDir,
+    publicDir,
+    tmpSassDir
+  ].forEach(path => fse.emptyDirSync(path))
 }
 
 function ensureTempDirExists (dir = tmpDir) {
@@ -108,34 +101,11 @@ function sassKitFrontendDependency () {
   endPerformanceTimer('sassKitFrontendDependency', timer)
 }
 
-function sassLegacyPatterns () {
-  const timer = startPerformanceTimer()
-  const packageConfig = fse.readJsonSync(path.join(projectDir, 'package.json'))
-  let fileContents
-  if (packageConfig.dependencies['govuk-frontend']) {
-    fileContents = [
-      'contents-list',
-      'mainstream-guide',
-      'pagination',
-      'related-items',
-      'task-list'
-    ].map(filePath => path.join(libSassDir, 'patterns', filePath))
-      .map(sassInclude)
-      .join('\n')
-  } else {
-    fileContents = `
-/* Legacy patterns not included as govuk-frontend plugin not installed */
-    `
-  }
-  fse.writeFileSync(path.join(tmpSassDir, '_legacy-patterns.scss'), fileContents)
-  endPerformanceTimer('sassLegacyPatterns', timer)
-}
-
 function sassVariables (contextPath = '', isLegacyGovukFrontend = false) {
   let fileContents = ''
 
   // Keep $govuk-extensions-url-context for backwards compatibility
-  // TODO: remove in v14
+  // TODO: remove in a breaking release
   fileContents += `$govuk-extensions-url-context: "${contextPath}";\n`
   fileContents += `$govuk-plugins-url-context: "${contextPath}";\n`
   fileContents += '$govuk-prototype-kit-major-version: 13;\n'
@@ -206,12 +176,25 @@ function _generateCssSync (sassPath, cssPath, options = {}) {
         sourceMap: true,
         sourceMapIncludeSources: true,
         style: 'expanded',
-        silenceDeprecations: ['import']
+        silenceDeprecations: ['import'],
+        functions: sassFunctions,
+        importers: [new sass.NodePackageImporter()]
       })
 
       const cssFilename = filesToRename[file] || file.replace('.scss', '.css')
       fse.writeFileSync(path.join(cssPath, cssFilename), result.css)
     })
+}
+
+const sassFunctions = {
+  'plugin-version-satisfies($plugin-name, $semver-range)' (args) {
+    const pluginName = args[0].assertString('plugin-name').text
+    const semverRange = args[1].assertString('semver-range').text
+
+    const result = pluginVersionSatisfies(pluginName, semverRange)
+
+    return result ? sass.sassTrue : sass.sassFalse
+  }
 }
 
 function generateCssSync (state) {
@@ -290,5 +273,6 @@ module.exports = {
   generateAssetsSync,
   generateCssSync,
   proxyUserSassIfItExists,
-  setNodemonInstance
+  setNodemonInstance,
+  sassFunctions
 }

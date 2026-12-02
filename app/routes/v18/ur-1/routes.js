@@ -3,7 +3,7 @@ module.exports = function (router, _myData) {
     var version = "v18/ur-1";
 
     // Every GET and POST
-    router.all('/' + version + '/*', function (req, res, next) {
+    router.all('/' + version + '/{*splat}', function (req, res, next) {
 
         if (!req.session.myData || req.query.r) {
             req.session.myData = JSON.parse(JSON.stringify(_myData))
@@ -117,7 +117,7 @@ module.exports = function (router, _myData) {
     var DEFAULT_BUSINESS_NAME = 'Agile Farm Ltd'
     var DISPLAY_SBI = '123456789'
 
-    router.all('/' + version + '/*', function (req, res, next) {
+    router.all('/' + version + '/{*splat}', function (req, res, next) {
         if (!req.session.urV18 || req.query.r) {
             req.session.urV18 = { sbi: DEFAULT_SBI, businessName: DEFAULT_BUSINESS_NAME }
         }

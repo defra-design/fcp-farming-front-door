@@ -14,6 +14,7 @@ const packages = require('./packages')
 const { lookupPackageInfo } = packages
 const requestHttps = require('../utils/requestHttps')
 const {
+  pluginVersionSatisfies,
   getInstalledPackages,
   setPackagesCache,
   getAllPackages,
@@ -25,7 +26,9 @@ const registryUrl = 'https://registry.npmjs.org/'
 jest.mock('../../package.json', () => {
   return {
     dependencies: {
-      '@govuk-prototype-kit/common-templates': '1.0.0'
+      '@govuk-prototype-kit/common-templates': '1.0.0',
+      'available-installed-plugin': '^1.0.0',
+      'available-prerelease-plugin': '2.0.0-rc.0'
     }
   }
 })
@@ -115,6 +118,23 @@ describe('packages', () => {
     })
   })
 
+  describe('pluginVersionSatisfies', () => {
+    // See jest.mock('../../package.json') above
+
+    it('returns `true` if plugin is installed and matches the range', () => {
+      expect(pluginVersionSatisfies('available-installed-plugin', '>=1.0.0')).toBe(true)
+    })
+    it('returns `true` if pre-release for the minimum of the range is installed', () => {
+      expect(pluginVersionSatisfies('available-prerelease-plugin', '>=2.0.0')).toBe(true)
+    })
+    it('returns `false` if plugin is installed and version does not match the range', () => {
+      expect(pluginVersionSatisfies('available-installed-plugin', '<1.0.0')).toBe(false)
+    })
+    it('returns `false` if plugin is not installed', () => {
+      expect(pluginVersionSatisfies('available-uninstalled-package', '>=1.0.0')).toBe(false)
+    })
+  })
+
   describe('lookupPackageInfo', () => {
     let packageJson, pluginJson
 
@@ -153,11 +173,11 @@ describe('packages', () => {
                 '1.0.1': { version: '1.0.1' }
               }
             }
-          case '@govuk-prototype-kit/task-list':
+          case '@govuk-prototype-kit/step-by-step':
             return {
-              'dist-tags': { latest: '1.0.0' },
+              'dist-tags': { latest: '3.0.0' },
               versions: {
-                '1.0.0': { version: '1.0.0' }
+                '3.0.0': { version: '3.0.0' }
               }
             }
           default:
@@ -201,7 +221,7 @@ describe('packages', () => {
     })
 
     it('lookup uninstalled approved plugin', async () => {
-      const packageName = '@govuk-prototype-kit/task-list'
+      const packageName = '@govuk-prototype-kit/step-by-step'
       const packageInfo = await lookupPackageInfo(packageName)
 
       expect(requestHttps.requestHttpsJson).toHaveBeenCalledWith(registryUrl + encodeURIComponent(packageName))
@@ -210,14 +230,14 @@ describe('packages', () => {
         packageName,
         available: true,
         installed: false,
-        latestVersion: '1.0.0',
+        latestVersion: '3.0.0',
         required: false,
         updateAvailable: false,
         packageJson: {
-          version: '1.0.0'
+          version: '3.0.0'
         },
         versions: [
-          '1.0.0'
+          '3.0.0'
         ]
       })
     })
