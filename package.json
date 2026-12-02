@@ -10,7 +10,7 @@
     "@defra/interactive-map-v52": "npm:@defra/interactive-map@0.0.52-alpha",
     "@govuk-prototype-kit/common-templates": "2.0.1",
     "@ministryofjustice/frontend": "^5.1.5",
-    "@x-govuk/govuk-prototype-filters": "^1.4.3",
+    "@x-govuk/govuk-prototype-filters": "^2.2.1",
     "express": "^4.21.2",
     "govuk-frontend": "5.11.2",
     "govuk-prototype-kit": "14.0.4",
@@ -20,5 +20,8 @@
     "@turf/area": "^7.3.4",
     "@turf/intersect": "^7.4.0",
     "@turf/union": "^7.4.0"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }
