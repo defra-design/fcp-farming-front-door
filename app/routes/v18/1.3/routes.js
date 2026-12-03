@@ -1,9 +1,11 @@
+const { loadParcelHistory } = require('../../../data/v18-1-3-parcel-history.js');
+
 module.exports = function (router, _myData) {
 
     var version = "v18/1.3";
 
     // Every GET and POST
-    router.all('/' + version + '/*', function (req, res, next) {
+    router.all('/' + version + '/{*splat}', function (req, res, next) {
 
         if (!req.session.myData || req.query.r) {
             req.session.myData = JSON.parse(JSON.stringify(_myData))
@@ -112,13 +114,14 @@ module.exports = function (router, _myData) {
 
     //SBI for this version; ?sbi=<n> overrides it. Kept in its own session key because
     //req.session.myData is shared by every version, so setting myData.sbi would leak into 1.2.
-    router.all('/' + version + '/*', function (req, res, next) {
+    router.all('/' + version + '/{*splat}', function (req, res, next) {
         if (req.query.sbi) {
             req.session.sbiV18_13 = req.query.sbi.toString().trim()
         } else if (!req.session.sbiV18_13 || req.query.r) {
             req.session.sbiV18_13 = '112965195'
         }
         res.locals.myData13 = Object.assign({}, req.session.myData, { sbi: req.session.sbiV18_13 })
+        res.locals.parcelHistory = loadParcelHistory(req.session.sbiV18_13)
         next()
     });
 
@@ -132,6 +135,16 @@ module.exports = function (router, _myData) {
     //view land parcel
     router.get('/' + version + '/view-land-parcel', function (req, res) {
         res.render(version + '/view-land-parcel', {
+            myData: res.locals.myData13
+        });
+    });
+
+    //previous versions of a parcel from the data snapshot; a parcel without any uses the API-only page
+    router.get('/' + version + '/view-land-parcel-dates-list', function (req, res) {
+        if (!Object.prototype.hasOwnProperty.call(res.locals.parcelHistory.history, req.query.parcel || '')) {
+            return res.redirect('/' + version + '/view-land-parcel?parcel=' + encodeURIComponent(req.query.parcel || ''))
+        }
+        res.render(version + '/view-land-parcel-dates-list', {
             myData: res.locals.myData13
         });
     });

@@ -3,7 +3,7 @@ const path = require('path')
 
 // npm dependencies
 const chokidar = require('chokidar')
-const colour = require('ansi-colors')
+const { styleText } = require('node:util')
 const fse = require('fs-extra')
 const nodemon = require('nodemon')
 let nodemonInstance
@@ -16,7 +16,6 @@ const {
   setNodemonInstance
 } = require('./build')
 const plugins = require('./plugins/plugins')
-const { collectDataUsage } = require('./usage-data')
 const utils = require('./utils')
 const {
   packageDir,
@@ -32,7 +31,6 @@ const { logPerformanceSummaryOnce, startPerformanceTimer, endPerformanceTimer } 
 
 // Build watch and serve
 async function runDevServer () {
-  await collectDataUsage()
   let startupError
 
   try {
@@ -43,7 +41,7 @@ async function runDevServer () {
     startupError = err
   }
 
-  const port = await (new Promise((resolve) => utils.findAvailablePort(resolve)))
+  const port = await utils.findAvailablePort()
 
   await runNodemon(port)
   watchAfterStarting()
@@ -96,7 +94,7 @@ function runNodemon (port) {
   }
   // Warn about npm install on crash
   const onCrash = () => {
-    console.log(colour.cyan('[nodemon] For missing modules try running `npm install`'))
+    console.log(styleText('cyan', '[nodemon] For missing modules try running `npm install`'))
   }
 
   const onQuit = () => {

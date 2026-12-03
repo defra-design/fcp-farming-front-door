@@ -21,7 +21,7 @@ const {
   getAllPackages,
   getDependentPackages,
   getDependencyPackages,
-  waitForPackagesCache
+  pluginVersionSatisfies
 } = require('./plugins/packages')
 
 const contextPath = '/manage-prototype'
@@ -39,8 +39,7 @@ const nunjucksManagementEnv = nunjucksConfiguration.getNunjucksAppEnv(
   govukFrontendPaths([packageDir, projectDir])
 )
 
-// Sets the govuk brand updates to true for management pages
-nunjucksManagementEnv.addGlobal('govukRebrand', true)
+nunjucksManagementEnv.addGlobal('pluginVersionSatisfies', pluginVersionSatisfies)
 
 let kitRestarted = false
 
@@ -66,8 +65,9 @@ function getManagementView (filename) {
 // Local dependencies
 const encryptPassword = require('./utils').encryptPassword
 
-const { invalidCsrfTokenError, generateToken, doubleCsrfProtection } = doubleCsrf({
+const { invalidCsrfTokenError, generateCsrfToken, doubleCsrfProtection } = doubleCsrf({
   getSecret: (req) => 'Secret',
+  getSessionIdentifier: (req) => req.session.id,
   cookieName: 'x-csrf-token'
 })
 
@@ -88,7 +88,7 @@ function getPageLoadedHandler (req, res) {
 }
 
 function getCsrfTokenHandler (req, res) {
-  const token = generateToken(res, req)
+  const token = generateCsrfToken(req, res, { overwrite: true })
   return res.json({ token })
 }
 
@@ -112,8 +112,8 @@ function getPasswordHandler (req, res) {
 // Check authentication password
 function postPasswordHandler (req, res) {
   const passwords = config.getConfig().passwords
-  const submittedPassword = req.body.password
-  let returnURL = req.body.returnURL
+  const submittedPassword = req.body?.password
+  let returnURL = req.body?.returnURL
   if (!returnURL ||
       returnURL.startsWith('/manage-prototype/password') ||
       // Prevent open redirect misuse
@@ -144,15 +144,6 @@ function developmentOnlyMiddleware (req, res, next) {
   } else {
     res.send(nunjucksManagementEnv.render(getManagementView('manage-prototype-not-available.njk'), req.app.locals))
   }
-}
-
-// Middleware to ensure pages load when plugin cache has been initially loaded
-async function pluginCacheMiddleware (req, res, next) {
-  await Promise.race([
-    waitForPackagesCache(),
-    new Promise((resolve) => setTimeout(resolve, 1000))
-  ])
-  next()
 }
 
 const managementLinks = [
@@ -296,6 +287,7 @@ function getTemplatesViewHandler (req, res) {
 
   // Set `govukRebrand` for the template nunjucks env based on app config
   nunjucksAppEnv.addGlobal('govukRebrand', config.getConfig()?.plugins?.['govuk-frontend']?.rebrand)
+  nunjucksAppEnv.addGlobal('pluginVersionSatisfies', pluginVersionSatisfies)
 
   // Use GOV.UK Frontend paths from Express.js locals
   const { govukFrontend, govukFrontendInternal } = req.app.locals
@@ -558,13 +550,13 @@ async function getPluginsHandler (req, res) {
 }
 
 async function postPluginsHandler (req, res) {
-  const query = req.body?.search?.trim() ? `?search=${req.body.search}` : ''
+  const query = req.body?.search?.trim() ? `?search=${req.body?.search}` : ''
   res.redirect(contextPath + req.route.path + query)
 }
 
 async function getPluginForRequest (req) {
-  const packageName = req.query.package || req.body.package
-  const version = req.query.version || req.body.version
+  const packageName = req.query.package || req.body?.package
+  const version = req.query.version || req.body?.version
   const mode = getModeFromRequest(req)
   let chosenPlugin
 
@@ -731,7 +723,7 @@ async function postPluginsModeHandler (req, res) {
   }
 
   // Prevent uninstalling the kit itself
-  if (req.body.package === currentKitName && mode === 'uninstall') {
+  if (req.body?.package === currentKitName && mode === 'uninstall') {
     res.json({ status: 'error' })
     return
   }
@@ -772,7 +764,6 @@ module.exports = {
   getPasswordHandler,
   postPasswordHandler,
   developmentOnlyMiddleware,
-  pluginCacheMiddleware,
   getHomeHandler,
   getTemplatesHandler,
   getTemplatesViewHandler,

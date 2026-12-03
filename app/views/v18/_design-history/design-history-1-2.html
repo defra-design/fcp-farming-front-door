@@ -38,6 +38,7 @@
           <li><a class="govuk-link" href="#land-covers-clickable">Data tables</a></li>
           <li><a class="govuk-link" href="#layers-panel">Layers panel</a></li>
           <li><a class="govuk-link" href="#measure-tools">Measure tools</a></li>
+          <li><a class="govuk-link" href="#base-map">Base map</a></li>
           <li><a class="govuk-link" href="#change-tags">Data tables: tags and arrows</a></li>
         </ul>
       </li>
@@ -53,6 +54,7 @@
         <a class="govuk-link" href="#reference">Reference</a>
         <ul class="govuk-list govuk-!-margin-top-1 govuk-!-margin-left-4">
           <li><a class="govuk-link" href="#real-and-mocked">What's real and what's mocked</a></li>
+          <li><a class="govuk-link" href="#map-component">Map component version</a></li>
           <li><a class="govuk-link" href="#land-cover-colours">Land cover colours</a></li>
           <li><a class="govuk-link" href="#asks-of-other-teams">Asks of other teams</a></li>
         </ul>
@@ -109,7 +111,7 @@
       {# Labels stacked above their values, so they don't wrap in the narrow column. #}
       <dl class="govuk-!-margin-top-0 govuk-!-margin-bottom-6">
         <dt class="govuk-body govuk-!-font-weight-bold govuk-!-margin-bottom-1">Date</dt>
-        <dd class="govuk-body govuk-!-margin-left-0">September to October 2026</dd>
+        <dd class="govuk-body govuk-!-margin-left-0">September to November 2026</dd>
         <dt class="govuk-body govuk-!-font-weight-bold govuk-!-margin-bottom-1">Responds to</dt>
         <dd class="govuk-body govuk-!-margin-left-0"><a class="govuk-link" href="research-1-1">Round 10 of user research</a></dd>
         <dt class="govuk-body govuk-!-font-weight-bold govuk-!-margin-bottom-1">Status</dt>
@@ -154,7 +156,7 @@
         </tr>
         <tr class="govuk-table__row">
           <th scope="row" class="govuk-table__header">Improve the discoverability of historic mapping</th>
-          <td class="govuk-table__cell">Tabs added to the data table to separate current and previous versions of a land parcel data.</td>
+          <td class="govuk-table__cell">Tabs added to the data table to separate current and historical versions of a land parcel data.</td>
           <td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--yellow">Partly addressed</strong></td>
         </tr>
         <tr class="govuk-table__row">
@@ -164,17 +166,17 @@
         </tr>
         <tr class="govuk-table__row">
           <th scope="row" class="govuk-table__header">Improve support for validation using satellite imagery</th>
-          <td class="govuk-table__cell">Satellite imagery to be the default map style.</td>
+          <td class="govuk-table__cell">Maps open on satellite imagery. See <a class="govuk-link" href="#base-map">Base map</a>.</td>
           <td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--green">Done</strong></td>
         </tr>
-        <tr class="govuk-table__row">
+        <!-- <tr class="govuk-table__row">
           <th scope="row" class="govuk-table__header">Why and when changes were made</th>
           <td class="govuk-table__cell">[What v1.2 does about this]</td>
           <td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--blue">Work in progress</strong></td>
-        </tr>
+        </tr> -->
         <tr class="govuk-table__row">
           <th scope="row" class="govuk-table__header">Measurement tools for distance and area</th>
-          <td class="govuk-table__cell"><a class="govuk-link" href="#measure-tools">Measure tools</a> on the map measure a distance or an area as the user draws.</td>
+          <td class="govuk-table__cell"><a class="govuk-link" href="#measure-tools">Measure tools</a> on a map measure a distance or an area as the user draws.</td>
           <td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--green">Done</strong></td>
         </tr>
         <tr class="govuk-table__row">
@@ -204,7 +206,7 @@
 
     <h3 class="govuk-heading-m" id="land-covers-clickable">Data tables</h3>
 
-    <p>In v1.1, only hedgerows on the map were clickable. Land covers are now clickable too, so clicking either highlights its row in the data table.</p>
+    <p>In v1.1, only hedgerows on the map were clickable. Land covers are now clickable, so clicking either highlights its row in the data table.</p>
 
     <h4 class="govuk-heading-s">Before: v1.1</h4>
     <img src="/public/images/design-history/v18/1-2/hedgerow-highlight.webp" alt="" class="design-history govuk-!-margin-top-0 govuk-!-margin-bottom-4">
@@ -260,7 +262,7 @@
     <img src="/public/images/design-history/v18/1-1/layers-panel.webp" alt="" class="design-history govuk-!-margin-top-0 govuk-!-margin-bottom-4" style="width: 50%;">
     <ul class="govuk-list govuk-list--bullet">
       <li>4 checkboxes: Other parcels, Land cover, Land parcel and Hedgerow</li>
-      <li>Land cover switched every land cover type on or off together</li>
+      <li>land cover switched every land cover type on or off together</li>
     </ul>
 
     <h4 class="govuk-heading-s">After: v1.2</h4>
@@ -301,10 +303,11 @@
 
     <h3 class="govuk-heading-m" id="measure-tools">Measure tools</h3>
 
-    {# Placeholder link: point it at the 1.2 land parcel page once 1.3 is merged into 1.2. #}
-    <p>The map on the <a class="govuk-link" href="#">[land parcel page]</a> now has a Measure tools menu, so users can measure a distance or an area themselves.</p>
+      <p>The map on the <a class="govuk-link" href="{{ v18_12.byId['historical-view'].href }}">land parcel page</a> now has a Measure tools menu, so users can measure a distance or an area themselves.</p>
+      <!-- <p>The menu is also on the <a class="govuk-link" href="{{ v18_12.byId['compare-overlay'].href }}">overlay radios</a>, <a class="govuk-link" href="{{ v18_12.byId['compare-fade'].href }}">fade slider</a> and <a class="govuk-link" href="{{ v18_12.byId['dates-list'].href }}">historical view (multiple previous versions)</a> pages.</p> -->
 
-    {# Screenshots to add: the Measure tools menu open, and the Area panel showing a measurement. #}
+    <h4 class="govuk-heading-s">Menu</h4>
+    <img src="/public/images/design-history/v18/1-2/measure-menu.webp" alt="" class="design-history govuk-!-margin-top-0 govuk-!-margin-bottom-4">
 
     <h4 class="govuk-heading-s">Distance</h4>
     <img src="/public/images/design-history/v18/1-2/measure-distance.webp" alt="" class="design-history govuk-!-margin-top-0 govuk-!-margin-bottom-4">
@@ -366,10 +369,36 @@
         <span class="govuk-details__summary-text">Technical notes</span>
       </summary>
       <div class="govuk-details__text">
-        <p>Measure tools use the interactive map's draw plugin, which is only in the newer map version (0.0.52). Figures are worked out on the curved surface of the Earth, using the same formula as the map component's own area check (<code>@turf/area</code>).</p>
+        <p>Measure tools use the interactive map's draw plugin, which came with the move to map version 0.0.52 (see <a class="govuk-link" href="#map-component">Map component version</a>). Figures are worked out on the curved surface of the Earth, using the same formula as the map component's own area check (<code>@turf/area</code>).</p>
         <p>RPA's published areas are usually measured on the flat British National Grid, so tracing an existing land cover may differ slightly in the last decimal place. Most of the difference comes from where the user places the points, not the maths.</p>
       </div>
     </details>
+
+      <h3 class="govuk-heading-m" id="base-map">Base map</h3>
+
+      <p>Maps now open on satellite imagery, because users rely on it to check their mapping.</p>
+
+      <ul class="govuk-list govuk-list--bullet">
+        <li>the Styles panel lists Satellite, Outdoor and Light, in that order</li>
+        <li>the street map that was called Default is now called Outdoor</li>
+        <li>a base map the user chose before is remembered, but anyone who had chosen Default now gets Satellite</li>
+      </ul>
+
+      {# Draft hypothesis, written from the research findings: check before sharing. #}
+      <dl class="govuk-summary-list">
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Problem</dt>
+          <dd class="govuk-summary-list__value">6 of 7 participants relied on satellite imagery to validate mapping (<a class="govuk-link" href="research-1-1">research on v1.1</a>).</dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">We believe</dt>
+          <dd class="govuk-summary-list__value">Opening on satellite imagery will let users check land covers against what is on the ground without changing the base map first.</dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">We'll know if</dt>
+          <dd class="govuk-summary-list__value">Participants check land covers against the imagery without switching base map.</dd>
+        </div>
+      </dl>
 
     <h3 class="govuk-heading-m" id="change-tags">Data tables: tags and arrows</h3>
 
@@ -471,6 +500,7 @@
     <h4 class="govuk-heading-m govuk-!-static-margin-bottom-0">Side by side</h4>
 
     <img src="/public/images/design-history/v18/1-2/compare-versions-side-by-side.webp" alt="" class="design-history">
+    <p class="govuk-body"><a class="govuk-link" href="{{ v18_12.byId['compare-side-by-side'].href }}">View the side by side prototype</a></p>
 
       <h5 class="govuk-heading-s">Feedback from UCD team</h5>
 
@@ -481,6 +511,7 @@
     <h4 class="govuk-heading-m govuk-!-static-margin-bottom-0">Stacked</h4>
 
     <img src="/public/images/design-history/v18/1-2/compare-versions-stacked.webp" alt="" class="design-history">
+    <p class="govuk-body"><a class="govuk-link" href="{{ v18_12.byId['compare-stacked'].href }}">View the stacked prototype</a></p>
 
       <h5 class="govuk-heading-s">Feedback from UCD team</h5>
 
@@ -503,7 +534,7 @@
 
     <h4 class="govuk-heading-m" id="why-not-2-maps">Why we moved away from 2 maps</h4>
 
-    <p>Participants asked for side by side views, but the need behind it was confidence that they had found every change. 2 maps still leave users to spot differences by eye, so we moved to <a class="govuk-link" href="#compare-single-map">Comparing land parcel versions on a single map</a>. We have not tested either layout with users.</p>
+    <p>Participants asked for side by side views, but the need behind it was confidence that they had found every change. 2 maps still leave users to spot differences by eye, so we moved to <a class="govuk-link" href="#compare-single-map">Comparing land parcel versions on a single map</a>.</p>
 
     <ul class="govuk-list govuk-list--bullet">
       <li>the layouts only fit 2 parcel versions, but parcels can have many</li>
@@ -556,7 +587,7 @@
 
     <h4 class="govuk-heading-s">The three variants</h4>
 
-    <p>We built 3 variants to test different ways of switching between current and previous versions of land parcels. They share one map and one set of data, and differ in the control used.</p>
+    <p>We built 3 variants to test different ways of switching between current and historical versions of land parcels. They share one map and one set of data, and differ in the control used.</p>
 
     <h4 class="govuk-heading-s">Updated UI</h4>
 
@@ -596,9 +627,9 @@
           <td class="govuk-table__cell">Current details and Previous details tabs in a sidebar, as on the overlay radios page.</td>
         </tr>
         <tr class="govuk-table__row">
-          <th scope="row" class="govuk-table__header"><a class="govuk-link" href="{{ v18_12.byId['dates-list'].href }}">Dates list</a></th>
-          <td class="govuk-table__cell">The same radios as the overlay radios page. Choosing a date also switches the map to that previous version.</td>
-          <td class="govuk-table__cell"><p>The Previous tab lists the dates the parcel was updated. Choosing one shows that version's data table, the last day it was valid and a Back to dates link. Tests how to handle more than 2 versions.</p><p>Older versions are using mocked data.</p> </td>
+          <th scope="row" class="govuk-table__header"><a class="govuk-link" href="{{ v18_12.byId['dates-list'].href }}">Historical view (multiple previous versions)</a></th>
+          <td class="govuk-table__cell"><p>The same radios as the overlay radios page. Choosing a date also switches the map to the previous version.</p><p>Choosing a date shows that version's data table, the last day it was valid and a Back to dates link.</p><p>This is the first iteration of the design to handle more than 2 versions of a land parcel.</p><p>On <a class="govuk-link" href="{{ v18_12.byId['view-land'].href }}">View land</a>, choosing SX3964 7821 or SX3963 2340 now opens the <a class="govuk-link" href="{{ v18_12.byId['dates-list'].href }}">historical view (multiple previous versions)</a>.</p></td>
+          <td class="govuk-table__cell"><p>The Previous tab lists the dates the parcel was updated.</p><p>Older versions of land parcels are using mocked data.</p></td>
         </tr>
       </tbody>
     </table>
@@ -654,6 +685,7 @@
       <li>match a land cover classification to its area on the map</li>
       <li>say they are confident they have found all the changes on a parcel</li>
       <li>tell what changed between versions using one map, without help</li>
+      <li>can measure a distance or an area without help</li>
     </ul>
 
 
@@ -691,16 +723,30 @@
           <td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--blue">Snapshot</strong></td>
         </tr>
         <tr class="govuk-table__row">
-          <th scope="row" class="govuk-table__header">Older versions in the dates list</th>
+          <th scope="row" class="govuk-table__header">Older versions in the historical view (multiple previous versions)</th>
           <td class="govuk-table__cell">Made from the real snapshot by relabelling or merging covers, so each version looks different on the map. Some have a different parcel boundary. They stand in until snapshots of live data are available.</td>
           <td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--yellow">Mocked</strong></td>
         </tr>
       </tbody>
     </table>
 
+      <h3 class="govuk-heading-m" id="map-component">Map component version</h3>
+
+      <p>v1.2 now uses version 0.0.52-alpha of the <a class="govuk-link" href="https://defra.github.io/interactive-map/">interactive map</a>, up from 0.0.22-alpha. We moved to it for the draw plugin, which the <a class="govuk-link" href="#measure-tools">Measure tools</a> are built on.</p>
+
+      <details class="govuk-details">
+        <summary class="govuk-details__summary">
+          <span class="govuk-details__summary-text">Technical notes</span>
+        </summary>
+        <div class="govuk-details__text">
+          <p>The Key is now its own plugin rather than part of the datasets plugin. Users see no difference.</p>
+          <p>v1.0 and v1.1 stay on 0.0.22-alpha. Both versions are installed side by side, so earlier iterations are unchanged.</p>
+        </div>
+      </details>
+
     <h3 class="govuk-heading-m" id="land-cover-colours">Land cover colours</h3>
 
-    <p>The <a class="govuk-link" href="land-cover-colours">land cover colours (LSM) reference</a> lists all 169 land cover classifications with their codes and map fill colours. Search it by code or name.</p>
+    <p>The <a class="govuk-link" href="land-cover-colours">land cover colours (LSM) reference</a> lists all 169 land cover classifications with their codes and map fill colours.</p>
 
     <h3 class="govuk-heading-m" id="asks-of-other-teams">Asks of other teams</h3>
 
@@ -728,7 +774,7 @@
         </tr>
         <tr class="govuk-table__row">
           <th scope="row" class="govuk-table__header">Stable identifiers for land covers and hedgerows between versions</th>
-          <td class="govuk-table__cell">[RPA land data]</td>
+          <td class="govuk-table__cell">RPA land data</td>
           <td class="govuk-table__cell">The change tags match covers by name and area, and hedgerows by position</td>
           <td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">Not raised</strong></td>
         </tr>

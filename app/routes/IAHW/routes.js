@@ -22,7 +22,7 @@ module.exports = function (router,_myData) {
 
 
     // Every GET and POST
-    router.all('/' + version + '/*', function (req, res, next) {
+    router.all('/' + version + '/{*splat}', function (req, res, next) {
 
         if(!req.session.myData || req.query.r) {
             req.session.myData = JSON.parse(JSON.stringify(_myData))
