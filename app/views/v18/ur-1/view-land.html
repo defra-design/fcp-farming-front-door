@@ -27,6 +27,7 @@
 {% endblock %}
 
 {% block mapScripts %}
+  <script src="/public/javascripts/map/os-branding.js"></script>
   <script src="/public/javascripts/map/land-data-panel.js"></script>
   <script src="/public/javascripts/map/help-panel.js"></script>
 
@@ -306,7 +307,8 @@
             {
               id: 'outdoor',
               label: 'Outdoor',
-              url: 'https://tiles.openfreemap.org/styles/liberty',
+              url: '/os-outdoor-style.json',
+              ...window.osMapBranding,
               thumbnail: '/plugin-assets/%40defra%2Finteractive-map-v52/assets/images/outdoor-map-thumb.jpg',
               appColorScheme: 'light',
               mapColorScheme: 'light',
@@ -315,21 +317,13 @@
             {
               id: 'positron',
               label: 'Light',
-              url: 'https://tiles.openfreemap.org/styles/positron',
+              url: '/os-light-style.json',
+              ...window.osMapBranding,
               thumbnail: '/plugin-assets/%40defra%2Finteractive-map-v52/assets/images/black-and-white-map-thumb.jpg',
               appColorScheme: 'light',
               mapColorScheme: 'light',
               backgroundColor: '#ffffff'
             },
-            // {
-            //   id: 'bright',
-            //   label: 'Bright',
-            //   url: 'https://tiles.openfreemap.org/styles/bright',
-            //   thumbnail: '/plugin-assets/%40defra%2Finteractive-map-v52/assets/images/outdoor-map-thumb.jpg',
-            //   appColorScheme: 'light',
-            //   mapColorScheme: 'light',
-            //   backgroundColor: '#f5f5f0'
-            // },
 
           ]
         }),

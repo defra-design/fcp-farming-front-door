@@ -3,8 +3,15 @@
 // https://prototype-kit.service.gov.uk/docs/create-routes
 //
 
+const fs = require('fs')
+const path = require('path')
 const govukPrototypeKit = require('govuk-prototype-kit')
 const router = govukPrototypeKit.requests.setupRouter()
+
+// Secrets such as OS_API_KEY live in a git-ignored .env file in the project root
+// (copy .env.example). The kit doesn't load .env itself.
+const envFile = path.join(__dirname, '..', '.env')
+if (fs.existsSync(envFile)) process.loadEnvFile(envFile)
 
 // Add your routes here
 
@@ -106,6 +113,66 @@ router.get('/satellite-style.json', function (req, res) {
             { "id": "satellite-layer", "type": "raster", "source": "satellite", "minzoom": 0, "maxzoom": 22 }
         ]
     }))
+})
+
+// OS Maps API (raster) base maps for v18 1.3, 1.3.1, 1.3.2 and ur-1.
+// The browser only talks to these routes; the server adds OS_API_KEY when it fetches
+// the tiles from OS, so the key never reaches the page, the style or the tile URLs.
+const OS_MAP_STYLES = { outdoor: 'Outdoor_3857', light: 'Light_3857' }
+const OS_ATTRIBUTION = 'Contains OS data © Crown copyright and database rights ' + new Date().getFullYear()
+let osKeyWarned = false
+
+function osApiKey (res) {
+    const key = process.env.OS_API_KEY
+    if (!key) {
+        if (!osKeyWarned) {
+            console.warn('OS_API_KEY is not set, so OS base maps will not load. Add it to .env (see .env.example).')
+            osKeyWarned = true
+        }
+        res.sendStatus(503)
+    }
+    return key
+}
+
+Object.entries(OS_MAP_STYLES).forEach(function ([name, layer]) {
+    router.get('/os-' + name + '-style.json', function (req, res) {
+        res.json({
+            version: 8,
+            name: 'OS ' + name,
+            sources: {
+                os: {
+                    type: 'raster',
+                    tiles: ['/os-maps/' + layer + '/{z}/{x}/{y}.png'],
+                    tileSize: 256,
+                    maxzoom: 20,
+                    attribution: OS_ATTRIBUTION
+                }
+            },
+            layers: [
+                { id: 'os-layer', type: 'raster', source: 'os' }
+            ]
+        })
+    })
+})
+
+router.get('/os-maps/:layer/:z/:x/:y.png', async function (req, res) {
+    const { layer, z, x, y } = req.params
+    if (!Object.values(OS_MAP_STYLES).includes(layer)) return res.sendStatus(404)
+    if (![z, x, y].every(n => /^\d+$/.test(n)) || Number(z) > 20) return res.sendStatus(400)
+    const key = osApiKey(res)
+    if (!key) return
+    try {
+        // The key goes in a header, not the query string, so it can't end up in a logged URL
+        const upstream = await fetch(`https://api.os.uk/maps/raster/v1/zxy/${layer}/${z}/${x}/${y}.png`, {
+            headers: { key }
+        })
+        if (!upstream.ok) return res.sendStatus(upstream.status)
+        res.set('Content-Type', upstream.headers.get('content-type') || 'image/png')
+        res.set('Cache-Control', 'public, max-age=86400')
+        res.send(Buffer.from(await upstream.arrayBuffer()))
+    } catch (err) {
+        res.sendStatus(502)
+    }
 })
 
 require('./routes/v6/routes.js')(router);
