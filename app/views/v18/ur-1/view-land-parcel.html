@@ -439,6 +439,7 @@
   <script src="/plugin-assets/%40defra%2Finteractive-map-v52/plugins/map-key/dist/umd/index.js"></script>
   <script src="/plugin-assets/%40defra%2Finteractive-map-v52/plugins/interact/dist/umd/index.js"></script>
   <script src="/plugin-assets/%40defra%2Finteractive-map-v52/plugins/draw/dist/umd/index.js"></script>
+  <script src="/public/javascripts/map/error-state-preview.js"></script>
   <script src="/public/javascripts/map/os-branding.js"></script>
   <script src="/public/javascripts/map/land-cover-colours.js"></script>
 
@@ -1711,7 +1712,7 @@
         cachedFetchJson(allParcelsUrl),
         cachedFetchJson(coversUrlFor(selectedParcelId)),
         cachedFetchJson(hedgeUrlFor(selectedParcelId))
-      ]).then(([apData, landCoversData, hedgeData]) => {
+      ]).then(urPreview.parcelData).then(([apData, landCoversData, hedgeData]) => {
         allParcels = apData.features || []
         allParcels.forEach(f => { f.properties.ngc = f.properties.SHEET_ID + f.properties.PARCEL_ID })
         return buildParcelData(selectedNgc, landCoversData, hedgeData)
@@ -1759,6 +1760,7 @@
           shapeFill: 'rgba(212, 53, 28, 0.12)'
         })
 
+        urPreview.beforeMap()
         interactiveMap = new defra.InteractiveMap('map', {
           mapProvider: defra.maplibreProvider(),
           behaviour: 'hybrid',
@@ -1797,7 +1799,7 @@
             {
               id: 'outdoor',
               label: 'Outdoor',
-              url: '/os-outdoor-style.json',
+              url: urPreview.osStyle('/os-outdoor-style.json'),
               ...window.osMapBranding,
               thumbnail: '/plugin-assets/%40defra%2Finteractive-map-v52/assets/images/outdoor-map-thumb.jpg',
               appColorScheme: 'light',
@@ -1807,7 +1809,7 @@
             {
               id: 'positron',
               label: 'Light',
-              url: '/os-light-style.json',
+              url: urPreview.osStyle('/os-light-style.json'),
               ...window.osMapBranding,
               thumbnail: '/plugin-assets/%40defra%2Finteractive-map-v52/assets/images/black-and-white-map-thumb.jpg',
               appColorScheme: 'light',
@@ -1823,6 +1825,7 @@
             drawPlugin
           ]
         })
+        urPreview.afterMap(interactiveMap)
 
         // The MapLibre map instance comes from the map:ready payload — the InteractiveMap
         // wrapper exposes no public accessor for it. The datasets plugin adds its layers

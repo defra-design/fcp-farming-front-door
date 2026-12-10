@@ -142,7 +142,8 @@ Object.entries(OS_MAP_STYLES).forEach(function ([name, layer]) {
             sources: {
                 os: {
                     type: 'raster',
-                    tiles: ['/os-maps/' + layer + '/{z}/{x}/{y}.png'],
+                    // ?tiles=off: the v18/ur-1 error states preview of OS maps failing to load
+                    tiles: [(req.query.tiles === 'off' ? '/os-maps-off/' : '/os-maps/') + layer + '/{z}/{x}/{y}.png'],
                     tileSize: 256,
                     maxzoom: 20,
                     attribution: OS_ATTRIBUTION
@@ -153,6 +154,10 @@ Object.entries(OS_MAP_STYLES).forEach(function ([name, layer]) {
             ]
         })
     })
+})
+
+router.get('/os-maps-off/{*splat}', function (req, res) {
+    res.sendStatus(503)
 })
 
 router.get('/os-maps/:layer/:z/:x/:y.png', async function (req, res) {

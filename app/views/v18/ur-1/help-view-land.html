@@ -35,15 +35,13 @@
     a:hover { text-decoration-thickness: max(3px, .1875rem); }
     a:focus { outline: 3px solid transparent; color: var(--text); background: var(--focus); box-shadow: 0 -2px var(--focus), 0 4px var(--text); text-decoration: none; }
 
-    .header { background: #0b0c0c; color: #fff; border-bottom: 10px solid var(--blue); }
-    .header__inner, .wrapper { max-width: 960px; margin: 0 auto; padding: 0 16px; }
-    .header__inner { display: flex; align-items: center; gap: 12px; padding-top: 12px; padding-bottom: 10px; }
-    .header__service { font-weight: 700; font-size: 20px; }
-    .header__tag { font-size: 16px; color: #fff; border: 1px solid #fff; padding: 2px 8px; }
-
-    .wrapper { padding-top: 24px; padding-bottom: 48px; }
+    /* Only ever shown in the map page's sidebar (an iframe, ?embed), so there's no header or
+       footer. Opened on its own (e.g. to review the content), it's kept to about the
+       sidebar's width so the lines wrap as they do on the map page. */
+    .wrapper { max-width: 700px; margin: 0 auto; padding: 8px 16px 24px; }
+    .is-embedded .wrapper { max-width: 960px; }
     .caption { color: var(--secondary); font-size: 19px; margin: 0 0 4px; }
-    h1 { font-size: 40px; line-height: 1.1; margin: 0 0 24px; }
+    h1 { font-size: 40px; line-height: 1.1; margin: 0 0 24px; padding-right: 140px; }  /* room for the panel's Close button */
     h2 { font-size: 27px; line-height: 1.15; margin: 48px 0 16px; padding-top: 8px; border-top: 1px solid var(--border); }
     h3 { font-size: 22px; line-height: 1.2; margin: 32px 0 12px; }
     p, ul, ol { margin: 0 0 20px; }
@@ -94,10 +92,6 @@
       font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center;
     }
 
-    .footer { border-top: 1px solid var(--border); background: var(--panel); font-size: 16px; color: var(--secondary); }
-    .footer .wrapper { padding-top: 20px; padding-bottom: 24px; }
-    .footer p { margin: 0 0 8px; }
-
     @media (max-width: 600px) {
       body { font-size: 16px; }
       h1 { font-size: 32px; }
@@ -112,28 +106,14 @@
       .key td:first-child { grid-row: span 2; width: auto; }
     }
     @media print {
-      .header { background: none; color: var(--text); border-bottom: 2px solid var(--text); }
-      .header__tag { border-color: var(--text); color: var(--text); }
       h2 { break-after: avoid; }
       .key tr { break-inside: avoid; }
       a { color: var(--text); }
     }
-
-    /* Shown inside a prototype page (?embed): no header or footer, tighter top padding */
-    .is-embedded .header, .is-embedded .footer { display: none; }
-    .is-embedded .wrapper { padding-top: 8px; padding-bottom: 24px; }
-    .is-embedded h1 { padding-right: 140px; }
 </style>
   <script>if (/[?&]embed(=|&|$)/.test(location.search)) document.documentElement.classList.add('is-embedded')</script>
 </head>
 <body>
-
-<header class="header">
-  <div class="header__inner">
-    <span class="header__service">Single front door</span>
-    <span class="header__tag">Help</span>
-  </div>
-</header>
 
 <main class="wrapper" id="main-content">
   <h1>View your land</h1>
@@ -302,12 +282,6 @@
     </tbody>
   </table>
 </main>
-
-<footer class="footer">
-  <div class="wrapper">
-    <p>This help is for a prototype used in user research. Some features may not work as described.</p>
-  </div>
-</footer>
 
 <script>
   // Inside a prototype page (?embed): Escape closes the help, contents links scroll the
