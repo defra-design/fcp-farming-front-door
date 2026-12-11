@@ -1,0 +1,129 @@
+{% extends "layouts/main-rebrand.html" %}
+
+{#- Error states preview for the content designer. Each link opens the real view-land or
+    view-land-parcel page with ?state= (or ?filter=) forcing one state; see
+    /public/javascripts/map/error-state-preview.js. For the content designer and business
+    analyst, not for research, so nothing in the journey links here. The links use ?r=1 to reset to the default sample business (SBI 112965195), whose
+    parcel SK40622425 has hedgerows. -#}
+
+{% set parcel = "SK40622425" %}
+{% set base = "/v18/ur-1/" %}
+
+{% set states = [
+  {
+    name: "No parcels found",
+    type: "Error message",
+    shows: "<strong>No parcels found</strong> as a GOV.UK error message on Find a land parcel.",
+    when: "What the user types in Find a land parcel matches no parcel ID. It updates as they type.",
+    page: "View land",
+    href: base + "view-land?r=1&filter=KP"
+  },
+  {
+    name: "Could not load parcel",
+    type: "Error message",
+    shows: "<strong>Could not load parcel</strong> replaces the page heading. No map and no next step.",
+    when: "The parcel’s data fails to load, or the parcel in the address is not one of this business’s parcels.",
+    page: "View land parcel",
+    href: base + "view-land-parcel?r=1&parcel=" + parcel + "&state=load-error"
+  },
+  {
+    name: "No land parcels",
+    type: "Empty state",
+    shows: "<strong>No land parcels found.</strong> as a row in the parcel table.",
+    when: "The business has no land parcels.",
+    page: "View land",
+    href: base + "view-land?r=1&state=no-parcels"
+  },
+  {
+    name: "Land data fails to load",
+    type: "No message",
+    shows: "Dashes for Number of parcels and Total area, an empty parcel table and a map with no parcels.",
+    when: "The land parcel data fails to load.",
+    page: "View land",
+    href: base + "view-land?r=1&state=load-error"
+  },
+  {
+    name: "No hedgerows",
+    type: "No message",
+    shows: "Hedgerows 0 in the summary and a Hedgerows table with only a Total row of 0.",
+    when: "The parcel has no hedgerows.",
+    page: "View land parcel",
+    href: base + "view-land-parcel?r=1&parcel=" + parcel + "&state=no-hedgerows"
+  },
+  {
+    name: "No last updated date",
+    type: "No message",
+    shows: "A dash for Last updated.",
+    when: "None of the parcel’s land covers has a date.",
+    page: "View land parcel",
+    href: base + "view-land-parcel?r=1&parcel=" + parcel + "&state=no-dates"
+  },
+  {
+    name: "OS maps fail to load",
+    type: "No message",
+    shows: "A blank Outdoor or Light base map. Satellite still works.",
+    when: "The Ordnance Survey map tiles fail to load.",
+    page: "View land",
+    href: base + "view-land?r=1&state=no-os-tiles"
+  }
+] %}
+
+{% block pageTitle %}
+  Error states – View land – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block header %}
+  {{ govukHeader({
+    rebrand: true
+  }) }}
+{% endblock %}
+
+{% set excludeBackLink = true %}
+
+{% block content %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+
+      <!-- <span class="govuk-caption-l">View land – user research build</span> -->
+      <h1 class="govuk-heading-l">Error and empty states</h1>
+
+      <p class="govuk-body">Errors and empty states for the View land and View land parcel screens.</p>
+      <p class="govuk-body">Select a state to open the page with the state or error switched on. The rest of the page works as normal. States marked <strong>No message</strong> show nothing to explain what happened. They will need updated content as of 9 December 2026.</p>
+      <p class="govuk-body">The View land help mentions <strong>No parcels found</strong>, update it if that message changes.</p>
+
+    </div>
+  </div>
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+
+      <table class="govuk-table">
+        <caption class="govuk-table__caption govuk-table__caption--m">States</caption>
+        <thead class="govuk-table__head">
+          <tr class="govuk-table__row">
+            <th scope="col" class="govuk-table__header" style="width:20%">State</th>
+            <th scope="col" class="govuk-table__header" style="width:32%">What the user sees</th>
+            <th scope="col" class="govuk-table__header" style="width:32%">When it happens</th>
+            <th scope="col" class="govuk-table__header">Page</th>
+          </tr>
+        </thead>
+        <tbody class="govuk-table__body">
+          {% for s in states %}
+          <tr class="govuk-table__row">
+            <td class="govuk-table__cell">
+              <a class="govuk-link" href="{{ s.href }}">{{ s.name }}</a>
+              <br><strong class="govuk-tag {{ 'govuk-tag--red' if s.type == 'Error message' else ('govuk-tag--yellow' if s.type == 'No message' else 'govuk-tag--grey') }} govuk-!-margin-top-2">{{ s.type }}</strong>
+            </td>
+            <td class="govuk-table__cell">{{ s.shows | safe }}</td>
+            <td class="govuk-table__cell">{{ s.when }}</td>
+            <td class="govuk-table__cell">{{ s.page }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+    </div>
+  </div>
+
+{% endblock %}

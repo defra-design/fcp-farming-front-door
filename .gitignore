@@ -5,3 +5,6 @@
 
 # Brainstorm companion session files
 .superpowers/
+
+# Secrets (OS_API_KEY etc.) – never commit
+.env

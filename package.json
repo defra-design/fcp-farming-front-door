@@ -13,7 +13,7 @@
     "@x-govuk/govuk-prototype-filters": "^2.2.1",
     "express": "^4.21.2",
     "govuk-frontend": "5.11.2",
-    "govuk-prototype-kit": "14.0.4",
+    "govuk-prototype-kit": "14.0.5",
     "hmrc-frontend": "^6.78.0"
   },
   "devDependencies": {

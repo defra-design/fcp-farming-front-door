@@ -27,17 +27,36 @@ window.AppMap = window.AppMap || {}
   // Narrows the list (not the map) by parcel ID substring
   function filter (term) {
     const needle = normaliseTerm(term)
-    const all = rows()
+    // Parcel rows only: the No land parcels found row isn't a parcel, so a business with no
+    // parcels doesn't also get No parcels found
+    const all = rows().filter(tr => tr.dataset.ngc)
     let visible = 0
     all.forEach(tr => {
-      if (!tr.dataset.ngc) return
       const match = needle === '' || tr.dataset.ngc.toUpperCase().includes(needle)
       tr.hidden = !match
       if (match) visible++
     })
-    filterStatus.textContent = (all.length && visible === 0)
-      ? 'No parcels found'
+    const none = all.length > 0 && visible === 0
+    if (filterStatus.hasAttribute('data-error-style')) {
+      showFilterError(none)
+    } else {
+      filterStatus.textContent = none ? 'No parcels found' : ''
+    }
+  }
+
+  // GOV.UK error message pattern (dataPanelFilterError): the message goes between the hint and
+  // the input, the form group gets the red border and the input is linked to the message.
+  // The message is added and removed, not hidden: .govuk-error-message ignores [hidden].
+  function showFilterError (show) {
+    const group = filterInput.closest('.govuk-form-group')
+    const hasError = !!document.getElementById('parcel-filter-error')
+    if (show === hasError) return
+    filterStatus.innerHTML = show
+      ? '<p class="govuk-error-message" id="parcel-filter-error"><span class="govuk-visually-hidden">Error:</span> No parcels found</p>'
       : ''
+    group.classList.toggle('govuk-form-group--error', show)
+    filterInput.classList.toggle('govuk-input--error', show)
+    filterInput.setAttribute('aria-describedby', show ? 'parcel-filter-hint parcel-filter-error' : 'parcel-filter-hint')
   }
 
   function init (opts) {

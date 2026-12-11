@@ -21,12 +21,15 @@
       its page to open, and did not notice it shown above the list, so selecting opens it. #}
   {% set dataPanelHideSelected = true %}
   {% set dataPanelFilterDivider = true %}
+  {% set dataPanelFilterError = true %}
   {% set dataPanelHelpHref = "/v18/ur-1/help-view-land" %}
   {% set dataPanelHelpTitle = "Help with viewing your land" %}
   {% include "_common/map/land-data-panel.html" %}
 {% endblock %}
 
 {% block mapScripts %}
+  <script src="/public/javascripts/map/error-state-preview.js"></script>
+  <script src="/public/javascripts/map/os-branding.js"></script>
   <script src="/public/javascripts/map/land-data-panel.js"></script>
   <script src="/public/javascripts/map/help-panel.js"></script>
 
@@ -306,7 +309,8 @@
             {
               id: 'outdoor',
               label: 'Outdoor',
-              url: 'https://tiles.openfreemap.org/styles/liberty',
+              url: urPreview.osStyle('/os-outdoor-style.json'),
+              ...window.osMapBranding,
               thumbnail: '/plugin-assets/%40defra%2Finteractive-map-v52/assets/images/outdoor-map-thumb.jpg',
               appColorScheme: 'light',
               mapColorScheme: 'light',
@@ -315,21 +319,13 @@
             {
               id: 'positron',
               label: 'Light',
-              url: 'https://tiles.openfreemap.org/styles/positron',
+              url: urPreview.osStyle('/os-light-style.json'),
+              ...window.osMapBranding,
               thumbnail: '/plugin-assets/%40defra%2Finteractive-map-v52/assets/images/black-and-white-map-thumb.jpg',
               appColorScheme: 'light',
               mapColorScheme: 'light',
               backgroundColor: '#ffffff'
             },
-            // {
-            //   id: 'bright',
-            //   label: 'Bright',
-            //   url: 'https://tiles.openfreemap.org/styles/bright',
-            //   thumbnail: '/plugin-assets/%40defra%2Finteractive-map-v52/assets/images/outdoor-map-thumb.jpg',
-            //   appColorScheme: 'light',
-            //   mapColorScheme: 'light',
-            //   backgroundColor: '#f5f5f0'
-            // },
 
           ]
         }),
@@ -384,6 +380,9 @@
         // before addParcelsToMap so a throw there can't leave the overlay stuck on screen.
         mapInstance.once('idle', hideMapLoading)
         addParcelsToMap(mapInstance, landParcelsData)
+        // With no parcels nothing new is drawn, so an already-idle map would never fire 'idle'
+        // again and Loading map would stay up. A repaint makes it fire.
+        mapInstance.triggerRepaint()
       }
       // addSource throws if the style isn't done loading — defer until it is.
       if (mapInstance.isStyleLoaded && mapInstance.isStyleLoaded()) doApply()
@@ -641,14 +640,14 @@
     try {
       const cached = sessionStorage.getItem(parcelsUrl)
       const feats = cached && JSON.parse(cached).features
-      if (feats && feats.length) initialBounds = computeBounds(feats)
+      if (feats && feats.length && !urPreview.state) initialBounds = computeBounds(feats)
     } catch (e) { /* no/!invalid cache → fall back to default centre */ }
     createMap(initialBounds)
 
     Promise.all([
       cachedFetchJson(parcelsUrl),
       cachedFetchJson(coversUrl)
-    ]).then(([parcelsData, landCoversData]) => {
+    ]).then(urPreview.landData).then(([parcelsData, landCoversData]) => {
 
       landParcelsData = parcelsData
 
@@ -658,6 +657,10 @@
       })
 
       panel.render(landParcelsData, landCoversData)
+      if (urPreview.filter) {
+        document.getElementById('parcel-filter').value = urPreview.filter
+        panel.filter(urPreview.filter)
+      }
 
       // Frame + draw the parcels. The map may already be ready (it was built up front), so
       // this either runs now or is picked up by the map:ready handler — whichever is last.
@@ -678,7 +681,9 @@
     // parcels / fetch error) falls back to the #map element's data-center/zoom.
     function createMap(bounds) {
       if (interactiveMap) return
+      urPreview.beforeMap()
       interactiveMap = new defra.InteractiveMap('map', bounds ? { ...mapOptions, bounds } : mapOptions)
+      urPreview.afterMap(interactiveMap)
 
       // When map becomes ready, frame + add the parcel layers if the data has already arrived;
       // otherwise the fetch handler calls applyParcelsIfReady once it lands. Either order works.
