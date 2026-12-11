@@ -624,7 +624,7 @@
     panel.init({ parcelUrl })
 
     // Fetch data immediately on page load
-    const sbi = '{{ myData.sbi | default("112965195") }}'
+    const sbi = '{{ myData.sbi | default("107093009") }}'
     const cql = `SBI=${sbi}`
     const parcelsUrl = `https://environment.data.gov.uk/data-services/RPA/LandParcels/wfs?version=2.0.0&request=GetFeature&typeNames=RPA:LandParcels&cql_filter=${encodeURIComponent(cql)}&srsname=EPSG:4326&outputFormat=application/json`
     const coversUrl = `https://environment.data.gov.uk/data-services/RPA/LandCovers/wfs?version=2.0.0&request=GetFeature&typeNames=RPA:LandCovers&cql_filter=${encodeURIComponent(cql)}&srsname=EPSG:4326&outputFormat=application/json`

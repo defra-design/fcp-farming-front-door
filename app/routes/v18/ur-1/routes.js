@@ -113,12 +113,16 @@ module.exports = function (router, _myData) {
     //User research build. The participant's SBI and business name come from demo-start (POST) and
     //live in their own session key: req.session.myData is shared by every version, and keeping the
     //SBI out of query strings keeps it out of the address bar on recordings. Pages show a made-up SBI.
-    var DEFAULT_SBI = '112965195'
+    var DEFAULT_SBI = '107093009'
     var DEFAULT_BUSINESS_NAME = 'Agile Farm Ltd'
     var DISPLAY_SBI = '123456789'
 
+    //Login (demo-start) temporarily switched off: every visit uses DEFAULT_SBI, demo-start and
+    //sign out go to view-land. Set to true to bring it back (and the v18 index's data-start).
+    var LOGIN_ON = false
+
     router.all('/' + version + '/{*splat}', function (req, res, next) {
-        if (!req.session.urV18 || req.query.r) {
+        if (!LOGIN_ON || !req.session.urV18 || req.query.r) {
             req.session.urV18 = { sbi: DEFAULT_SBI, businessName: DEFAULT_BUSINESS_NAME }
         }
         res.locals.myDataUr = Object.assign({}, req.session.myData, {
@@ -131,6 +135,7 @@ module.exports = function (router, _myData) {
 
     //demo-start - the participant enters their own business name and SBI
     router.get('/' + version + '/demo-start', function (req, res) {
+        if (!LOGIN_ON) return res.redirect('/' + version + '/view-land')
         res.render(version + '/demo-start', {
             myData: res.locals.myDataUr,
             errors: {},
@@ -139,6 +144,7 @@ module.exports = function (router, _myData) {
     });
 
     router.post('/' + version + '/demo-start', function (req, res) {
+        if (!LOGIN_ON) return res.redirect('/' + version + '/view-land')
         var rawSbi = (req.session.data['sbi'] || '').toString()
         var sbi = rawSbi.replace(/\s+/g, '')
         var businessName = (req.session.data['business-name'] || '').toString().trim()
@@ -168,7 +174,7 @@ module.exports = function (router, _myData) {
     //sign out (sub-header link) - forget the participant and go back to demo-start for the next one
     router.get('/' + version + '/sign-out', function (req, res) {
         delete req.session.urV18
-        res.redirect('/' + version + '/demo-start')
+        res.redirect('/' + version + (LOGIN_ON ? '/demo-start' : '/view-land'))
     });
 
     //view land
