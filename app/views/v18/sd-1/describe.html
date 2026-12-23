@@ -17,9 +17,9 @@
   </h1>
   <div id="map-button-slot"></div>
 
-  {% call govukInsetText({ classes: "govuk-!-margin-top-0 govuk-!-margin-bottom-4" }) %}
+  <!-- {% call govukInsetText({ classes: "govuk-!-margin-top-0 govuk-!-margin-bottom-4" }) %}
     <strong>{{ parcel.id }}</strong><br>{{ parcel.covers | join(", ") }}, {{ parcel.area }} ha
-  {% endcall %}
+  {% endcall %} -->
 
   <form method="post" novalidate>
     {{ govukRadios({
@@ -31,10 +31,10 @@
       errorMessage: { text: errors["sd-change"] } if errors["sd-change"],
       items: [
         { value: "view", text: "View land", hint: { text: "See the parcel's area and land covers" } },
-        { value: "cover", text: "Land cover", hint: { text: "For example, the whole parcel was grass and is now arable" } },
+        { value: "cover", text: "Change a land cover", hint: { text: "For example, the whole parcel was grass and is now arable" } },
         { value: "merge", text: "Merge parcels", hint: { text: "Join parcels that touch each other" } },
         { value: "split", text: "Split a parcel", hint: { text: "Draw a line to make it into 2" } },
-        { value: "boundary", text: "Move a boundary", hint: { text: "Change where the edge of the parcel is" } },
+        { value: "boundary", text: "Change a boundary", hint: { text: "Change where the edge of the parcel is" } },
         { value: "transfer", text: "Transfer or remove land", hint: { text: "Sell, give away, lease or remove land" } }
       ]
     }) }}
