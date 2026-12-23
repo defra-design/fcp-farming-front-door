@@ -23,10 +23,10 @@ module.exports = function (router, _myData) {
     var NEW_COVERS = ['Arable Land', 'Land Lying Fallow', 'Permanent Crops', 'Permanent Grassland', 'Temporary Grass', 'Woodland']
 
     var CHANGES = {
-        cover: 'Land cover',
+        cover: 'Change a land cover',
         merge: 'Merge parcels',
         split: 'Split a parcel',
-        boundary: 'Move a boundary',
+        boundary: 'Change a boundary',
         transfer: 'Transfer or remove land'
     }
 
@@ -179,7 +179,7 @@ module.exports = function (router, _myData) {
         if (draft.change === 'cover') {
             return {
                 missing: !draft.newCover || !draft.dateText,
-                title: 'Land cover change',
+                title: 'Change a land cover',
                 rows: [
                     row('Area changed', 'Whole parcel, ' + hectares(parcel.area)),
                     row('Before', parcel.covers[0]),
@@ -227,7 +227,7 @@ module.exports = function (router, _myData) {
             if (boundary.left) rows.push(row('No longer in your parcels', hectares(boundary.left)))
             return {
                 missing: !draft.boundary || !draft.why || !draft.dateText,
-                title: 'Move a boundary',
+                title: 'Change a boundary',
                 rows: rows.concat([
                     row('Reason', draft.why, 'sd-why'),
                     row('Date changed', draft.dateText, 'sd-changed-day')

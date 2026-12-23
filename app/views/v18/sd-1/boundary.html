@@ -4,7 +4,7 @@
 {% set mapOptions = { selected: parcel.ngc, movable: true, after: { shape: moved.shape, oldBoundary: moved.oldBoundary, others: moved.others } if moved else {} } %}
 {% set helpTopic = "boundary" %}
 
-{% block title %}Move a boundary{% endblock %}
+{% block title %}Change a boundary{% endblock %}
 
 {% block panel %}
   {{ govukBackLink({ text: "Back", href: "describe" }) }}
@@ -14,7 +14,7 @@
 
   <h1 class="govuk-heading-m">
     <span class="govuk-caption-m">Step 3 of 4</span>
-    Move the boundary of <span class="app-land-change__parcel">{{ parcel.id }}</span>
+    Change the boundary of <span class="app-land-change__parcel">{{ parcel.id }}</span>
   </h1>
   <div id="map-button-slot"></div>
 
