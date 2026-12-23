@@ -1,0 +1,43 @@
+{% extends "v18/sd-1/_map-page.html" %}
+{% set hasErrors = errorList.length > 0 %}
+{% set mapOptions = { selected: parcel.ngc, label: parcel.id } %}
+{% set helpTopic = "symbols" %}
+
+{% block title %}What do you want to do?{% endblock %}
+
+{% block panel %}
+  {{ govukBackLink({ text: "Back", href: "select-land" }) }}
+  {% if errorList.length %}
+    {{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList, classes: "govuk-!-margin-bottom-4" }) }}
+  {% endif %}
+
+  <h1 class="govuk-heading-m">
+    <span class="govuk-caption-m">Step 2 of 4</span>
+    What do you want to do?
+  </h1>
+  <div id="map-button-slot"></div>
+
+  {% call govukInsetText({ classes: "govuk-!-margin-top-0 govuk-!-margin-bottom-4" }) %}
+    <strong>{{ parcel.id }}</strong><br>{{ parcel.covers | join(", ") }}, {{ parcel.area }} ha
+  {% endcall %}
+
+  <form method="post" novalidate>
+    {{ govukRadios({
+      idPrefix: "sd-change",
+      name: "sd-change",
+      classes: "govuk-radios--small",
+      value: change,
+      fieldset: { legend: { text: "Select one option", classes: "govuk-fieldset__legend--s" } },
+      errorMessage: { text: errors["sd-change"] } if errors["sd-change"],
+      items: [
+        { value: "view", text: "View land", hint: { text: "See the parcel's area and land covers" } },
+        { value: "cover", text: "Land cover", hint: { text: "For example, the whole parcel was grass and is now arable" } },
+        { value: "merge", text: "Merge parcels", hint: { text: "Join parcels that touch each other" } },
+        { value: "split", text: "Split a parcel", hint: { text: "Draw a line to make it into 2" } },
+        { value: "boundary", text: "Move a boundary", hint: { text: "Change where the edge of the parcel is" } },
+        { value: "transfer", text: "Transfer or remove land", hint: { text: "Sell, give away, lease or remove land" } }
+      ]
+    }) }}
+    {{ govukButton({ text: "Continue" }) }}
+  </form>
+{% endblock %}

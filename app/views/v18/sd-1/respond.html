@@ -1,0 +1,79 @@
+{#- What the business taking on the land sees -#}
+{% extends "layouts/main-rebrand.html" %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{% from "govuk/components/textarea/macro.njk" import govukTextarea %}
+
+{% set waiting = request.answer == "waiting" %}
+{% set heading = "Do you accept this land?" if waiting else "Land from " + from.businessName %}
+
+{% block pageTitle %}{% if errorList.length %}Error: {% endif %}{{ heading }} – Farm and Land Service – GOV.UK Prototype Kit{% endblock %}
+
+{% block head %}{{ super() }}{% include "v18/sd-1/_choice-styles.html" %}{% endblock %}
+
+{% block header %}{% set headerContained = true %}{% include "v18/sd-1/_header.html" %}{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% if errorList.length %}
+      {{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}
+    {% endif %}
+    {% if request.answer == "accepted" %}
+      {{ govukNotificationBanner({ type: "success", text: "You have accepted this land" }) }}
+    {% elif request.answer == "declined" %}
+      {{ govukNotificationBanner({ type: "success", titleText: "Answer sent", text: "You have not accepted this land" }) }}
+    {% endif %}
+
+    <h1 class="govuk-heading-l">
+      <span class="govuk-caption-l">Request {{ request.reference }}</span>
+      {{ heading }}
+    </h1>
+    {% if waiting %}
+    <p class="govuk-body">{{ from.businessName }} has asked to {{ "lease" if request.lease else "transfer" }} land to your business.</p>
+    {% elif request.answer == "accepted" %}
+    <p class="govuk-body">The Rural Payments Agency (RPA) will check the transfer and make a decision. {{ "Your land records will not change" if request.lease else "The land will not be on your holding" }} until then.</p>
+    {% else %}
+    <p class="govuk-body">We will tell {{ from.businessName }}. The land stays on its holding.</p>
+    {% endif %}
+
+    {% set rows = [{ key: { text: "From" }, value: { html: (from.businessName | escape) + "<br>SBI " + from.sbiDisplay } }] %}
+    {% for row in request.rows %}{% if row.key != "To" %}
+      {% set lines %}{% for line in row.lines %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}{% endset %}
+      {% set rows = (rows.push({ key: { text: row.key }, value: { html: lines } }), rows) %}
+    {% endif %}{% endfor %}
+    {{ govukSummaryList({ rows: rows }) }}
+
+    {% if waiting %}
+    <form method="post" novalidate>
+      {% set whyNot %}{{ govukTextarea({
+        id: "sd-why-not",
+        name: "sd-why-not",
+        rows: 3,
+        value: values.why,
+        label: { text: "Why do you not accept it?" },
+        hint: { text: "We will share this with " + from.businessName },
+        errorMessage: { text: errors["sd-why-not"] } if errors["sd-why-not"]
+      }) }}{% endset %}
+      {{ govukRadios({
+        idPrefix: "sd-answer",
+        name: "sd-answer",
+        classes: "govuk-radios--small",
+        value: values.answer,
+        fieldset: { legend: { text: "Do you accept all of this land?", classes: "govuk-fieldset__legend--m" } },
+        errorMessage: { text: errors["sd-answer"] } if errors["sd-answer"],
+        items: [
+          { value: "accepted", text: "Yes, I accept it" },
+          { value: "declined", text: "No, I do not accept it", conditional: { html: whyNot } }
+        ]
+      }) }}
+      {{ govukButton({ text: "Send answer", preventDoubleClick: true }) }}
+    </form>
+    {% endif %}
+    <p class="govuk-body"><strong class="govuk-tag govuk-tag--grey">Prototype only</strong><br><a class="govuk-link" href="track?request={{ request.reference }}">Go back to the business transferring the land</a></p>
+  </div>
+</div>
+{% endblock %}

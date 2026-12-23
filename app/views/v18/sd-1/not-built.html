@@ -1,0 +1,13 @@
+{% extends "v18/sd-1/_map-page.html" %}
+{% set mapOptions = { selected: parcel.ngc, label: parcel.id } %}
+{% set helpTopic = "symbols" %}
+
+{% block title %}Not built yet{% endblock %}
+
+{% block panel %}
+  {{ govukBackLink({ text: "Back", href: "describe" }) }}
+  <h1 class="govuk-heading-m">This part of the concept is not built yet</h1>
+  <div id="map-button-slot"></div>
+  <p class="govuk-body">{% if changeName %}“{{ changeName }}” is planned but does not work in this prototype.{% else %}This change does not work in this prototype.{% endif %}</p>
+  <p class="govuk-body"><a class="govuk-link" href="describe">Choose a different change</a></p>
+{% endblock %}

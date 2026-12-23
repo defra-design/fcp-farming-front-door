@@ -1,0 +1,15 @@
+{% extends "layouts/main-rebrand.html" %}
+
+{% block pageTitle %}Sorry, there is a problem – Farm and Land Service – GOV.UK Prototype Kit{% endblock %}
+
+{% block header %}{% set headerContained = true %}{% include "v18/sd-1/_header.html" %}{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <h1 class="govuk-heading-l">Sorry, there is a problem</h1>
+    <p class="govuk-body">We could not load your land parcels.</p>
+    <p class="govuk-body"><a class="govuk-link" href="/v18/sd-1/select-land">Try again</a></p>
+  </div>
+</div>
+{% endblock %}

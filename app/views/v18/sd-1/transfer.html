@@ -1,0 +1,73 @@
+{% extends "v18/sd-1/_map-page.html" %}
+{% set hasErrors = errorList.length > 0 %}
+{% set mapOptions = { selected: null, picked: leaving, pickable: "any", labelIds: true } %}
+{% set helpTopic = "select" %}
+
+{% block title %}Which parcels do you want to transfer or remove?{% endblock %}
+
+{% block panel %}
+  {{ govukBackLink({ text: "Back", href: "describe" }) }}
+  {% if errorList.length %}
+    {{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList, classes: "govuk-!-margin-bottom-4" }) }}
+  {% endif %}
+
+  <form method="post" novalidate>
+    {% set items = [] %}
+    {% for choice in choices %}
+      {% set items = (items.push({
+        value: choice.ngc,
+        text: choice.id,
+        checked: choice.ticked,
+        hint: { text: (choice.covers | join(", ") or "Not recorded") + ", " + choice.area + " ha" },
+        attributes: { "data-area": choice.area }
+      }), items) %}
+    {% endfor %}
+    <div id="leaving-list" tabindex="-1">
+      <div id="map-button-slot"></div>
+      {{ govukCheckboxes({
+        idPrefix: "sd-leaving",
+        name: "sd-leaving",
+        classes: "govuk-checkboxes--small",
+        fieldset: { legend: {
+          html: '<h1 class="govuk-fieldset__heading"><span class="govuk-caption-m">Step 3 of 4</span>Which parcels do you want to transfer or remove?</h1>',
+          classes: "govuk-fieldset__legend--m"
+        } },
+        errorMessage: { text: errors["leaving-list"] } if errors["leaving-list"],
+        items: items
+      }) }}
+    </div>
+
+    <div class="app-land-change__actions">
+      <p class="govuk-body govuk-!-margin-bottom-2" id="leaving-total" role="status"></p>
+      {{ govukButton({ text: "Continue", classes: "govuk-!-margin-bottom-3" }) }}
+    </div>
+  </form>
+{% endblock %}
+
+{% block pageMapScripts %}
+<script>
+  ;(function () {
+    const boxes = Array.from(document.querySelectorAll('input[name="sd-leaving"]'))
+
+    function showTotal () {
+      const ticked = boxes.filter(box => box.checked)
+      const area = ticked.reduce((sum, box) => sum + Number(box.dataset.area), 0)
+      document.getElementById('leaving-total').textContent = ticked.length
+        ? `${ticked.length} ${ticked.length === 1 ? 'parcel' : 'parcels'} selected, ${area.toFixed(4)}\u00a0ha`
+        : 'No parcels selected'
+      return ticked.map(box => box.value)
+    }
+
+    const update = () => AppMap.landChange.setPicked(showTotal())
+    boxes.forEach(box => box.addEventListener('change', update))
+    AppMap.landChange.onSelect(ngc => {
+      const box = boxes.find(b => b.value === ngc)
+      if (!box) return
+      box.checked = !box.checked
+      update()
+      box.closest('.govuk-checkboxes__item').scrollIntoView({ block: 'center' })
+    })
+    showTotal()
+  })()
+</script>
+{% endblock %}

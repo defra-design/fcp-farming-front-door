@@ -1,0 +1,18 @@
+{% extends "v18/sd-1/_map-page.html" %}
+{% set mapOptions = { selected: parcel.ngc, label: parcel.id } %}
+{% set helpTopic = "symbols" %}
+
+{#- Holding page. The team is still looking at the existing process for these parcels. -#}
+{% block title %}This parcel has more than one land cover{% endblock %}
+
+{% block panel %}
+  {{ govukBackLink({ text: "Back", href: "describe" }) }}
+  <h1 class="govuk-heading-m">{{ parcel.id }} has more than one land cover</h1>
+  <div id="map-button-slot"></div>
+  <p class="govuk-body">You can only change the land cover of a parcel that has one land cover.</p>
+  <p class="govuk-body">This parcel has:</p>
+  <ul class="govuk-list govuk-list--bullet">
+    {% for cover in parcel.covers %}<li>{{ cover }}</li>{% else %}<li>no land cover recorded</li>{% endfor %}
+  </ul>
+  <p class="govuk-body"><a class="govuk-link" href="select-land">Select a different parcel</a></p>
+{% endblock %}

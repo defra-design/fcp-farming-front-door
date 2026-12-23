@@ -1,0 +1,69 @@
+{% extends "v18/sd-1/_map-page.html" %}
+{% set hasErrors = errorList.length > 0 %}
+{% set mapOptions = change.map %}
+{% set helpTopic = "changes" %}
+
+{% block title %}Check your changes before you send them{% endblock %}
+
+{% block panel %}
+  {{ govukBackLink({ text: "Back", href: backTo }) }}
+  {% if errorList.length %}
+    {{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList, classes: "govuk-!-margin-bottom-4" }) }}
+  {% endif %}
+
+  <h1 class="govuk-heading-m">
+    <span class="govuk-caption-m">Step 4 of 4</span>
+    Check your changes before you send them
+  </h1>
+  <div id="map-button-slot"></div>
+
+  {{ govukRadios({
+    idPrefix: "map-shows",
+    name: "map-shows",
+    value: "after",
+    classes: "govuk-radios--inline govuk-radios--small",
+    fieldset: { legend: { text: "Show on the map", classes: "govuk-fieldset__legend--s" } },
+    items: [
+      { value: "before", text: "Before" },
+      { value: "after", text: "After" }
+    ]
+  }) }}
+
+  {#- A transfer can be of several parcels, so it lists its own -#}
+  {% set rows = [] if change.subject else [
+    { key: { text: "Parcel" }, value: { text: parcel.id }, actions: { items: [{ href: "select-land", text: "Change", visuallyHiddenText: "parcel" }] } }
+  ] %}
+  {% set rows = (rows.push(
+    { key: { text: "Change" }, value: { text: changeName }, actions: { items: [{ href: "describe", text: "Change", visuallyHiddenText: "what has changed" }] } }
+  ), rows) %}
+  {% for row in change.rows %}
+    {% set lines %}{% for line in row.lines %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}{% endset %}
+    {% set rows = (rows.push({
+      key: { text: row.key },
+      value: { html: lines },
+      actions: { items: [{ href: row.href, text: "Change", visuallyHiddenText: row.key | lower }] } if row.href
+    }), rows) %}
+  {% endfor %}
+  {{ govukSummaryList({ classes: "govuk-!-font-size-16", rows: rows }) }}
+
+  {% if change.warning %}{{ govukWarningText({ text: change.warning, iconFallbackText: "Warning" }) }}{% endif %}
+
+  <form method="post" novalidate>
+    {{ govukCheckboxes({
+      idPrefix: "sd-confirm",
+      name: "sd-confirm",
+      classes: "govuk-checkboxes--small",
+      errorMessage: { text: errors["sd-confirm"] } if errors["sd-confirm"],
+      items: [{ value: "yes", text: "I confirm these details are correct" }]
+    }) }}
+    {{ govukButton({ text: "Send request", preventDoubleClick: true }) }}
+  </form>
+{% endblock %}
+
+{% block pageMapScripts %}
+<script>
+  document.querySelectorAll('input[name="map-shows"]').forEach(input => input.addEventListener('change', () => {
+    AppMap.landChange.showAfter(input.value === 'after')
+  }))
+</script>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "layouts/main-rebrand.html" %}
+{% from "govuk/components/panel/macro.njk" import govukPanel %}
+
+{% block pageTitle %}Request sent – Farm and Land Service – GOV.UK Prototype Kit{% endblock %}
+
+{% block header %}{% set headerContained = true %}{% include "v18/sd-1/_header.html" %}{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {{ govukPanel({
+      titleText: "Request sent",
+      html: "Your reference number<br><strong>" + request.reference + "</strong>"
+    }) }}
+    <p class="govuk-body">Your request: {{ request.title | lower }}, {{ request.id }}.</p>
+    <h2 class="govuk-heading-m">What happens next</h2>
+    {% if request.answer %}
+    <p class="govuk-body">We will ask the business with SBI {{ request.toSbi }} to accept this land. If it accepts, the Rural Payments Agency (RPA) will check your request and make a decision.</p>
+    <p class="govuk-body">{{ "Your land records stay as they are" if request.lease else "The land stays on your holding" }} until then.</p>
+    {% elif request.type == "transfer" %}
+    <p class="govuk-body">The Rural Payments Agency (RPA) will check your request and make a decision. The land stays on your holding until then.</p>
+    {% else %}
+    <p class="govuk-body">The Rural Payments Agency (RPA) will check your change against its maps. Your land records stay as they are until the RPA makes a decision.</p>
+    {% endif %}
+    <p class="govuk-body">You can <a class="govuk-link" href="track?request={{ request.reference }}">track this request</a> at any time.</p>
+    {% if request.answer %}{% set respondTo = request %}{% include "v18/sd-1/_respond-link.html" %}{% endif %}
+    <p class="govuk-body"><a class="govuk-link" href="select-land">Tell us about another change</a></p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{#- A 1px box around each small checkbox and radio, holding its label and hint. All of the box can
+    be selected. Included in the head of every page that has them -#}
+<style>
+  .govuk-checkboxes--small .govuk-checkboxes__item,
+  .govuk-radios--small .govuk-radios__item {
+    box-sizing: border-box;
+    margin-bottom: 10px;
+    border: 1px solid #b1b4b6;
+  }
+  /* The real input is see-through and on top, so stretching it makes all of the box selectable */
+  .govuk-checkboxes--small .govuk-checkboxes__input,
+  .govuk-radios--small .govuk-radios__input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    appearance: none;   /* radios are round, which would leave the corners out */
+    border-radius: 0;
+  }
+  .govuk-checkboxes--small .govuk-checkboxes__label,
+  .govuk-radios--small .govuk-radios__label {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 10px 15px 9px 48px;
+  }
+  .govuk-checkboxes--small .govuk-checkboxes__label::before,
+  .govuk-radios--small .govuk-radios__label::before { left: 10px; }
+  .govuk-checkboxes--small .govuk-checkboxes__label::after { left: 16px; }
+  .govuk-radios--small .govuk-radios__label::after { left: 17px; }
+  .govuk-checkboxes--small .govuk-checkboxes__hint,
+  .govuk-radios--small .govuk-radios__hint {
+    margin-top: -5px;
+    padding: 0 15px 10px 48px;
+  }
+  .govuk-radios--small .govuk-radios__conditional { margin-left: 21px; }
+</style>

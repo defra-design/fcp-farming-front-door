@@ -1,0 +1,134 @@
+{% extends "v18/sd-1/_map-page.html" %}
+{% set hasErrors = errorList.length > 0 %}
+{% set moved = values.boundary %}
+{% set mapOptions = { selected: parcel.ngc, movable: true, after: { shape: moved.shape, oldBoundary: moved.oldBoundary, others: moved.others } if moved else {} } %}
+{% set helpTopic = "boundary" %}
+
+{% block title %}Move a boundary{% endblock %}
+
+{% block panel %}
+  {{ govukBackLink({ text: "Back", href: "describe" }) }}
+  {% if errorList.length %}
+    {{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList, classes: "govuk-!-margin-bottom-4" }) }}
+  {% endif %}
+
+  <h1 class="govuk-heading-m">
+    <span class="govuk-caption-m">Step 3 of 4</span>
+    Move the boundary of <span class="app-land-change__parcel">{{ parcel.id }}</span>
+  </h1>
+  <div id="map-button-slot"></div>
+
+  <form method="post" novalidate>
+    <input type="hidden" name="sd-shape" id="sd-shape" value="{{ moved.shape | dump if moved }}">
+
+    <div class="govuk-form-group{{ " govuk-form-group--error" if errors["boundary-areas"] }}" id="boundary-areas" tabindex="-1">
+      <p class="govuk-error-message" id="boundary-error"{{ " hidden" if not errors["boundary-areas"] }}><span class="govuk-visually-hidden">Error:</span> <span data-message>{{ errors["boundary-areas"] }}</span></p>
+      <table class="govuk-table govuk-!-margin-bottom-2">
+        <caption class="govuk-table__caption govuk-table__caption--s">Areas</caption>
+        <thead class="govuk-table__head">
+          <tr class="govuk-table__row">
+            <th scope="col" class="govuk-table__header">Parcel</th>
+            <th scope="col" class="govuk-table__header govuk-table__header--numeric">Now (ha)</th>
+            <th scope="col" class="govuk-table__header govuk-table__header--numeric">New (ha)</th>
+          </tr>
+        </thead>
+        {#- Filled in by the script below, from what boundary-effect says -#}
+        <tbody class="govuk-table__body" id="boundary-rows"></tbody>
+      </table>
+      <p class="govuk-body" id="boundary-others" hidden>Land can only be in one parcel, so your other parcels would get smaller.</p>
+      <p class="govuk-body" id="boundary-left" hidden><strong data-left></strong> would no longer be in any of your parcels. If it is now part of another of your parcels, move that parcel’s boundary instead.</p>
+      <button type="button" class="govuk-button govuk-button--secondary govuk-!-margin-bottom-0" id="boundary-reset" hidden>Put the boundary back</button>
+      <p class="govuk-visually-hidden" id="boundary-announce" role="status"></p>
+    </div>
+
+    {{ govukInsetText({ classes: "govuk-!-margin-top-0", text: "We’ll check your new boundary against our records before we approve it." }) }}
+
+    {{ govukTextarea({
+      id: "sd-why",
+      name: "sd-why",
+      rows: 3,
+      value: values.why,
+      label: { text: "Why has the boundary changed?", classes: "govuk-label--s" },
+      hint: { text: "For example, a fence has moved" },
+      errorMessage: { text: errors["sd-why"] } if errors["sd-why"]
+    }) }}
+    {{ dateQuestion({ legend: "When did it change?", values: values, errors: errors }) }}
+    {{ govukButton({ text: "Continue" }) }}
+  </form>
+{% endblock %}
+
+{% block pageMapScripts %}
+<script>
+  ;(function () {
+    const parcel = { id: {{ parcel.id | dump | safe }}, area: {{ parcel.area | dump | safe }} }
+    const byId = (id) => document.getElementById(id)
+    let latest = 0
+
+    // moved is what boundary-effect returned, or null for the boundary as it is now
+    function show (moved) {
+      const rows = [{ id: parcel.id, before: parcel.area, after: moved ? moved.area : 'Not moved yet' }].concat(moved ? moved.others : [])
+      byId('boundary-rows').replaceChildren(...rows.map(({ id, before, after }) => {
+        const row = document.createElement('tr')
+        row.className = 'govuk-table__row'
+        const heading = document.createElement('th')
+        heading.scope = 'row'
+        heading.className = 'govuk-table__header govuk-!-font-weight-regular'
+        heading.textContent = id
+        row.append(heading, ...[before, after].map(value => {
+          const cell = document.createElement('td')
+          cell.className = 'govuk-table__cell govuk-table__cell--numeric'
+          cell.textContent = value
+          return cell
+        }))
+        return row
+      }))
+      byId('sd-shape').value = moved ? JSON.stringify(moved.shape) : ''
+      byId('boundary-others').hidden = !(moved && moved.others.length)
+      byId('boundary-left').hidden = !(moved && moved.left)
+      if (moved && moved.left) byId('boundary-left').querySelector('[data-left]').textContent = moved.left + ' ha'
+      byId('boundary-reset').hidden = !moved
+    }
+
+    function showError (message) {
+      byId('boundary-error').hidden = !message
+      byId('boundary-error').querySelector('[data-message]').textContent = message || ''
+      byId('boundary-areas').classList.toggle('govuk-form-group--error', !!message)
+    }
+
+    const announce = (message) => { byId('boundary-announce').textContent = message }
+
+    AppMap.landChange.onMove(async (shape) => {
+      const request = ++latest
+      let moved
+      try {
+        const response = await fetch('boundary-effect', { method: 'POST', body: new URLSearchParams({ 'sd-shape': JSON.stringify(shape) }) })
+        if (!response.ok) throw new Error(response.status)
+        moved = await response.json()
+      } catch (err) {
+        moved = { error: 'The new area could not be worked out. Move the boundary again' }
+      }
+      // Moved again, or put back, while waiting
+      if (request !== latest) return
+      showError(moved.error)
+      // The boundary from before stays, if there is one
+      if (moved.error) return announce('Error: ' + moved.error)
+      show(moved)
+      AppMap.landChange.setMoved(moved)
+      announce([`Boundary moved. ${parcel.id} would be ${moved.area} hectares.`]
+        .concat(moved.others.map(p => `${p.id} would be ${p.after} hectares.`))
+        .concat(moved.left ? `${moved.left} hectares would no longer be in any of your parcels.` : []).join(' '))
+    })
+
+    byId('boundary-reset').addEventListener('click', () => {
+      latest++
+      showError('')
+      show(null)
+      AppMap.landChange.setMoved(null)
+      announce('The boundary is back where it was.')
+      byId('boundary-areas').focus()
+    })
+
+    show({{ (moved or null) | dump | safe }})
+  })()
+</script>
+{% endblock %}

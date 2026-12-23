@@ -1,0 +1,55 @@
+{% extends "v18/sd-1/_map-page.html" %}
+{#- A declined transfer has ended, so the land is shown as it is now -#}
+{% set mapOptions = { picked: request.map.picked } if request.answer == "declined" else request.map %}
+{% set helpTopic = "changes" %}
+
+{% block title %}Request {{ request.reference }}{% endblock %}
+
+{% block panel %}
+  {{ govukBreadcrumbs({ classes: "govuk-!-margin-top-3", items: [{ text: "Land", href: "select-land" }, { text: "Land changes" }] }) }}
+
+  <h1 class="govuk-heading-m">
+    <span class="govuk-caption-m">Request {{ request.reference }}</span>
+    {{ request.title }}: <span class="app-land-change__parcel">{{ request.id }}</span>
+  </h1>
+  <div id="map-button-slot"></div>
+
+  <h2 class="govuk-heading-s govuk-!-margin-bottom-2">Progress</h2>
+  {% set notStarted = { tag: { text: "Not started", classes: "govuk-tag--grey" } } %}
+  {% set inProgress = { tag: { text: "In progress", classes: "govuk-tag--light-blue" } } %}
+  {% set steps = [{ title: { text: "Request received" }, hint: { text: request.received }, status: { text: "Completed" } }] %}
+  {#- The RPA doesn't start until the other business has accepted -#}
+  {% if request.answer == "waiting" %}
+    {% set steps = (steps.push({ title: { text: "Accepted by the other business" }, hint: { text: "SBI " + request.toSbi }, status: { tag: { text: "Waiting", classes: "govuk-tag--yellow" } } }), steps) %}
+  {% elif request.answer == "accepted" %}
+    {% set steps = (steps.push({ title: { text: "Accepted by the other business" }, hint: { text: request.answeredOn }, status: { text: "Completed" } }), steps) %}
+  {% elif request.answer == "declined" %}
+    {% set steps = (steps.push({ title: { text: "Declined by the other business" }, hint: { text: request.answeredOn }, status: { tag: { text: "Declined", classes: "govuk-tag--red" } } }), steps) %}
+  {% endif %}
+  {% if request.answer != "declined" %}
+    {% set steps = (steps.push({ title: { text: "RPA check" if request.type == "transfer" else "RPA map check" }, status: notStarted if request.answer == "waiting" else inProgress }), steps) %}
+    {% set steps = (steps.push({ title: { text: "Decision" }, status: notStarted }), steps) %}
+  {% endif %}
+  {{ govukTaskList({ idPrefix: "progress", items: steps }) }}
+
+  {% if request.answer == "declined" %}
+  {% call govukInsetText({ classes: "govuk-!-margin-top-0" }) %}
+    <p class="govuk-body">The other business did not accept this land, so the request has ended. The land is still on your holding.</p>
+    <p class="govuk-body govuk-!-margin-bottom-0">Reason it gave: {{ request.whyNot }}</p>
+  {% endcall %}
+  {% elif request.type == "transfer" and not request.lease %}
+  {{ govukInsetText({ classes: "govuk-!-margin-top-0", text: "This land is still on your holding. It will be taken off if " + ("the other business accepts it and " if request.answer == "waiting") + "the RPA approves your request." }) }}
+  {% else %}
+  {{ govukInsetText({ classes: "govuk-!-margin-top-0", text: "Your land records have not changed yet." }) }}
+  {% endif %}
+  {% if request.answer == "waiting" %}{% set respondTo = request %}{% include "v18/sd-1/_respond-link.html" %}{% endif %}
+
+  <h2 class="govuk-heading-s govuk-!-margin-bottom-2">What you told us</h2>
+  {% set rows = [] %}
+  {% for row in request.rows %}
+    {% set lines %}{% for line in row.lines %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}{% endset %}
+    {% set rows = (rows.push({ key: { text: row.key }, value: { html: lines } }), rows) %}
+  {% endfor %}
+  {{ govukSummaryList({ classes: "govuk-!-font-size-16", rows: rows }) }}
+  {{ govukButton({ text: "View your land", href: "select-land" }) }}
+{% endblock %}

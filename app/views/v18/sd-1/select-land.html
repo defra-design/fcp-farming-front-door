@@ -1,0 +1,105 @@
+{% extends "v18/sd-1/_map-page.html" %}
+{% set hasErrors = errors.length > 0 %}
+{% set mapOptions = { selectable: true, selected: selected.ngc if selected else null } %}
+{% set helpTopic = "select" %}
+
+{% block title %}Select a land parcel{% endblock %}
+
+{% block panel %}
+  {% if errors.length %}
+    {{ govukErrorSummary({ titleText: "There is a problem", errorList: errors, classes: "govuk-!-margin-top-4 govuk-!-margin-bottom-4" }) }}
+  {% endif %}
+
+  <h1 class="govuk-heading-m govuk-!-margin-top-4">
+    <span class="govuk-caption-m">Step 1 of 4</span>
+    Select a land parcel
+  </h1>
+  <!-- <p class="govuk-body">Select a parcel on the map or from the list.</p> -->
+  <div id="map-button-slot"></div>
+
+  <div class="govuk-form-group govuk-!-margin-bottom-4{{ " govuk-form-group--error" if errors.length }}">
+    <label class="govuk-label govuk-label--s" for="parcel-filter">Find a land parcel</label>
+    <div id="parcel-filter-hint" class="govuk-hint govuk-!-margin-bottom-1">Enter all or part of a parcel ID</div>
+    {% if errors.length %}
+    <p id="parcel-filter-error" class="govuk-error-message"><span class="govuk-visually-hidden">Error:</span> {{ errors[0].text }}</p>
+    {% endif %}
+    <input class="govuk-input govuk-input--width-10{{ " govuk-input--error" if errors.length }}" id="parcel-filter" type="text" aria-describedby="parcel-filter-hint{{ " parcel-filter-error" if errors.length }}" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <p class="govuk-body govuk-!-margin-top-2 govuk-!-margin-bottom-0" id="parcel-filter-status" role="status"></p>
+  </div>
+
+  <form method="post" novalidate>
+    <input type="hidden" name="sd-parcel" id="sd-parcel" value="{{ selected.ngc if selected }}">
+
+    <table class="govuk-table govuk-table--small-text-until-tablet" data-module="moj-sortable-table">
+      <caption class="govuk-table__caption govuk-visually-hidden">Your land parcels</caption>
+      <thead class="govuk-table__head">
+        <tr class="govuk-table__row">
+          <th scope="col" class="govuk-table__header" aria-sort="ascending">Parcel ID</th>
+          <th scope="col" class="govuk-table__header" aria-sort="none">Land cover</th>
+          <th scope="col" class="govuk-table__header govuk-table__header--numeric" aria-sort="none">Area (ha)</th>
+        </tr>
+      </thead>
+      <tbody class="govuk-table__body app-data-panel__parcels" id="parcel-rows">
+        {% for parcel in parcels %}
+        <tr class="govuk-table__row{{ " app-data-panel__row--selected" if selected and selected.ngc == parcel.ngc }}" data-ngc="{{ parcel.ngc }}" data-id="{{ parcel.id }}">
+          <td class="govuk-table__cell app-land-change__parcel"><a class="govuk-link govuk-link--no-visited-state" href="?parcel={{ parcel.ngc }}"{% if selected and selected.ngc == parcel.ngc %} aria-current="true"{% endif %}>{{ parcel.id }}</a></td>
+          <td class="govuk-table__cell">{{ parcel.covers | join(", ") or "Not recorded" }}</td>
+          <td class="govuk-table__cell govuk-table__cell--numeric" data-sort-value="{{ parcel.area }}">{{ parcel.area }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="app-land-change__actions">
+      <p class="govuk-body govuk-!-margin-bottom-2" id="parcel-selected" role="status">{% if selected %}Selected: <strong>{{ selected.id }}</strong>{% else %}No parcel selected{% endif %}</p>
+      {{ govukButton({ text: "Continue", classes: "govuk-!-margin-bottom-3" }) }}
+    </div>
+  </form>
+{% endblock %}
+
+{% block pageMapScripts %}
+<script>
+  (function () {
+    const rows = Array.from(document.querySelectorAll('#parcel-rows tr'))
+    const filter = document.getElementById('parcel-filter')
+
+    function applyFilter () {
+      const term = filter.value.toUpperCase().replace(/\s+/g, '')
+      let shown = 0
+      rows.forEach(tr => {
+        tr.hidden = !tr.dataset.ngc.includes(term)
+        if (!tr.hidden) shown++
+      })
+      document.getElementById('parcel-filter-status').textContent = shown ? '' : 'No parcels found'
+    }
+
+    // Keeps the list, the form and the map on the same parcel
+    function select (ngc, from) {
+      const row = rows.find(tr => tr.dataset.ngc === ngc)
+      if (!row) return
+      if (row.hidden) { filter.value = ''; applyFilter() }
+      rows.forEach(tr => {
+        const on = tr === row
+        tr.classList.toggle('app-data-panel__row--selected', on)
+        const link = tr.querySelector('a')
+        if (on) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current')
+      })
+      document.getElementById('sd-parcel').value = ngc
+      const status = document.getElementById('parcel-selected')
+      status.textContent = 'Selected: '
+      status.append(Object.assign(document.createElement('strong'), { textContent: row.dataset.id }))
+      if (from === 'map') row.scrollIntoView({ block: 'center' })
+      else AppMap.landChange.select(ngc)
+    }
+
+    filter.addEventListener('input', applyFilter)
+    document.getElementById('parcel-rows').addEventListener('click', (e) => {
+      const row = e.target.closest('tr')
+      if (!row || e.metaKey || e.ctrlKey || e.shiftKey) return
+      e.preventDefault()
+      select(row.dataset.ngc, 'list')
+    })
+    AppMap.landChange.onSelect(ngc => select(ngc, 'map'))
+  })()
+</script>
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends "v18/sd-1/_map-page.html" %}
+{% set hasErrors = errorList.length > 0 %}
+{% set picked = [] %}
+{% for choice in choices %}{% if choice.ticked %}{% set picked = (picked.push(choice.ngc), picked) %}{% endif %}{% endfor %}
+{% set mapOptions = { selected: parcel.ngc, picked: picked, pickable: 'touching', labelIds: true } %}
+{% set helpTopic = "select" %}
+
+{% block title %}Merge parcels{% endblock %}
+
+{% block panel %}
+  {{ govukBackLink({ text: "Back", href: "describe" }) }}
+  {% if errorList.length %}
+    {{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList, classes: "govuk-!-margin-bottom-4" }) }}
+  {% endif %}
+
+  <h1 class="govuk-heading-m">
+    <span class="govuk-caption-m">Step 3 of 4</span>
+    Merge parcels with <span class="app-land-change__parcel">{{ parcel.id }}</span>
+  </h1>
+  <div id="map-button-slot"></div>
+
+  {% if not choices.length %}
+  <p class="govuk-body">None of your other parcels touch {{ parcel.id }}, so it cannot be merged.</p>
+  <p class="govuk-body"><a class="govuk-link" href="select-land">Select a different parcel</a></p>
+  {% else %}
+  <form method="post" novalidate>
+    <div class="govuk-form-group{{ " govuk-form-group--error" if errors["merge-list"] }}" id="merge-list" tabindex="-1">
+      <fieldset class="govuk-fieldset" aria-describedby="merge-hint{{ " merge-error" if errors["merge-list"] }}">
+        <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">Which parcels do you want to merge it with?</legend>
+        <div class="govuk-hint" id="merge-hint">Only parcels that touch are shown. More may appear as you select them.</div>
+        {% if errors["merge-list"] %}
+        <p class="govuk-error-message" id="merge-error"><span class="govuk-visually-hidden">Error:</span> {{ errors["merge-list"] }}</p>
+        {% endif %}
+        <div class="govuk-checkboxes govuk-checkboxes--small" data-module="govuk-checkboxes">
+          {% for choice in choices %}
+          <div class="govuk-checkboxes__item" data-choice="{{ choice.ngc }}"{% if not choice.shown %} hidden{% endif %}>
+            <input class="govuk-checkboxes__input" id="merge-{{ choice.ngc }}" name="sd-merge-with" type="checkbox" value="{{ choice.ngc }}" aria-describedby="merge-{{ choice.ngc }}-hint"{% if choice.ticked %} checked{% endif %}>
+            <label class="govuk-label govuk-checkboxes__label" for="merge-{{ choice.ngc }}">{{ choice.id }}</label>
+            <div class="govuk-hint govuk-checkboxes__hint" id="merge-{{ choice.ngc }}-hint">{{ choice.covers | join(", ") }}, {{ choice.area }}&nbsp;ha</div>
+          </div>
+          {% endfor %}
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="govuk-inset-text govuk-!-margin-top-0 govuk-!-margin-bottom-4" id="merge-result" role="status" hidden></div>
+    <p class="govuk-body">Merging removes the boundary between the parcels. It does not change the land cover.</p>
+
+    {{ dateQuestion({ legend: "When did it change?", values: values, errors: errors }) }}
+    {{ govukButton({ text: "Continue" }) }}
+  </form>
+  {% endif %}
+{% endblock %}
+
+{% block pageMapScripts %}
+{% if choices.length %}
+<script>
+  (function () {
+    const parcels = {{ [parcel].concat(choices) | dump | safe }}
+    const base = parcels[0].ngc
+    const items = Array.from(document.querySelectorAll('[data-choice]'))
+    const boxOf = (item) => item.querySelector('input')
+    const result = document.getElementById('merge-result')
+    let borders = []
+
+    const touching = (group) => new Set(borders.flatMap(({ a, b }) => group.has(a) ? [b] : group.has(b) ? [a] : []))
+
+    // The ticked parcels that still join on to the first one, directly or through each other
+    function joinedOn () {
+      const ticked = new Set(items.filter(item => boxOf(item).checked).map(item => item.dataset.choice))
+      const group = new Set([base])
+      let grew = true
+      while (grew) {
+        grew = false
+        touching(group).forEach(ngc => {
+          if (ticked.has(ngc) && !group.has(ngc)) { group.add(ngc); grew = true }
+        })
+      }
+      return group
+    }
+
+    function update () {
+      const group = joinedOn()
+      const near = touching(group)
+      items.forEach(item => {
+        const ngc = item.dataset.choice
+        // Unticking a parcel can cut others off, so they are unticked and hidden too
+        boxOf(item).checked = group.has(ngc)
+        item.hidden = !group.has(ngc) && !near.has(ngc)
+      })
+      showResult(parcels.filter(p => group.has(p.ngc)))
+      AppMap.landChange.setPicked(Array.from(group).filter(ngc => ngc !== base))
+    }
+
+    function showResult (group) {
+      result.hidden = group.length < 2
+      if (result.hidden) { result.replaceChildren(); return }
+      const covers = {}
+      group.forEach(p => Object.entries(p.coverAreas).forEach(([name, area]) => { covers[name] = (covers[name] || 0) + area }))
+      const total = group.reduce((sum, p) => sum + Number(p.area), 0)
+      const heading = Object.assign(document.createElement('strong'), { textContent: `New parcel: ${total.toFixed(4)}\u00a0ha` })
+      result.replaceChildren(heading, ...Object.keys(covers).sort().flatMap(name => [document.createElement('br'), `${name}, ${covers[name].toFixed(4)}\u00a0ha`]))
+    }
+
+    // Until the parcels arrive, the list stays as the server sent it
+    AppMap.landChange.onReady(data => { borders = data.borders; update() })
+    items.forEach(item => boxOf(item).addEventListener('change', update))
+    AppMap.landChange.onSelect(ngc => {
+      const item = items.find(i => i.dataset.choice === ngc && !i.hidden)
+      if (!item) return
+      boxOf(item).checked = !boxOf(item).checked
+      update()
+      item.scrollIntoView({ block: 'nearest' })
+    })
+  })()
+</script>
+{% endif %}
+{% endblock %}

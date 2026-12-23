@@ -1,0 +1,67 @@
+{#- Panel on the left, map on the right, as in ur-1. The panel comes first in the page, so on a phone it sits
+    above the map, and keyboard and screen reader users reach the questions first.
+
+    Blocks:    title, panel, pageMapScripts
+    Variables: mapOptions   what land-change-map.js should draw (see that file)
+               hasErrors    true adds "Error: " to the page title
+               helpTopic    the part of help-land-changes.html to show first: the id of its section -#}
+{% extends "layouts/map-fullscreen-v52.html" %}
+
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/breadcrumbs/macro.njk" import govukBreadcrumbs %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/file-upload/macro.njk" import govukFileUpload %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{% from "govuk/components/task-list/macro.njk" import govukTaskList %}
+{% from "govuk/components/textarea/macro.njk" import govukTextarea %}
+{% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
+{% from "v18/sd-1/_date-question.html" import dateQuestion %}
+
+{% set mapSidebarLabel = "Land change" %}
+
+{#- The map removes everything before a colon and a normal space in the title, so this one is non-breaking -#}
+{% block pageTitle %}{% if hasErrors %}Error:&nbsp;{% endif %}{% block title %}{% endblock %} – Farm and Land Service – GOV.UK Prototype Kit{% endblock %}
+
+{% block header %}{% include "v18/sd-1/_header.html" %}{% endblock %}
+
+{% block mapHead %}
+{% if mapOptions.splittable or mapOptions.movable %}<link href="/plugin-assets/%40defra%2Finteractive-map-v52/plugins/draw/dist/css/index.css" rel="stylesheet" type="text/css">{% endif %}
+<style>
+  .app-land-change__actions {
+    position: sticky;
+    bottom: -15px;
+    margin: 0 -15px -15px;
+    padding: 15px 15px 0;
+    background: #ffffff;
+    border-top: 1px solid #b1b4b6;
+  }
+  .app-land-change__parcel, .govuk-table__head .govuk-table__header { white-space: nowrap; }
+  /* GOV.UK Frontend's display styles would otherwise keep these on the page when hidden */
+  .govuk-checkboxes__item[hidden], .govuk-button[hidden] { display: none; }
+</style>
+{% include "v18/sd-1/_choice-styles.html" %}
+{% endblock %}
+
+{% block mapSidebar %}
+  {% block panel %}{% endblock %}
+  {#- The map's Help button opens this (help-panel.js), as in ur-1. Help with using the map is
+      there. Hints about the questions stay on the page -#}
+  <div hidden data-help-panel data-help-href="/v18/sd-1/help-land-changes?topic={{ helpTopic }}" data-help-title="Help with using the map"></div>
+{% endblock %}
+
+{% block mapScripts %}
+  <script src="/public/javascripts/map/os-branding.js"></script>
+  <script src="/public/javascripts/map/land-cover-colours.js"></script>
+  {% if mapOptions.splittable or mapOptions.movable %}<script src="/plugin-assets/%40defra%2Finteractive-map-v52/plugins/draw/dist/umd/index.js"></script>{% endif %}
+  {% if mapOptions.splittable %}<script src="/public/javascripts/map/split-polygon.js"></script>{% endif %}
+  {% if mapOptions.movable %}<script src="/public/javascripts/map/boundary-points.js"></script>{% endif %}
+  <script src="/public/javascripts/map/help-panel.js"></script>
+  <script src="/public/javascripts/map/land-change-map.js"></script>
+  <script>AppMap.landChange.init({{ mapOptions | dump | safe }})</script>
+  {% block pageMapScripts %}{% endblock %}
+{% endblock %}

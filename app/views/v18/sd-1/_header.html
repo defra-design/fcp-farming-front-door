@@ -1,0 +1,23 @@
+{#- As _common/map/header.html, with a phase banner that says this is a concept.
+    headerContained  true on pages without a map, whose content isn't full width -#}
+{% from "govuk/components/header/macro.njk" import govukHeader %}
+{% from "govuk/components/service-navigation/macro.njk" import govukServiceNavigation %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+
+{{ govukHeader({ rebrand: true }) }}
+
+{{ govukServiceNavigation({
+  serviceName: "Farm and Land Service",
+  serviceUrl: "/v18/sd-1/select-land"
+}) }}
+
+{% if headerContained %}<div class="govuk-width-container">{% endif %}
+{{ govukPhaseBanner({
+  tag: { text: "Concept" },
+  text: "This is a concept design. Nothing you do here is sent to the Rural Payments Agency."
+}) }}
+
+<div class="app-sub-header govuk-!-padding-top-0">
+  {% set _versionPath = "v18/sd-1" %}{% set _sbiDisplay = myData.sbiDisplay %}{% include "v18/includes/sub-header.html" %}
+</div>
+{% if headerContained %}</div>{% endif %}

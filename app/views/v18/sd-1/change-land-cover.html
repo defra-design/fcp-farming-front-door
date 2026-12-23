@@ -1,0 +1,56 @@
+{% extends "v18/sd-1/_map-page.html" %}
+{% set hasErrors = errorList.length > 0 %}
+{% set mapOptions = { selected: parcel.ngc, label: parcel.covers[0], after: { newCover: values.newCover } } %}
+{% set helpTopic = "changes" %}
+
+{% block title %}Change land cover{% endblock %}
+
+{% block panel %}
+  {{ govukBackLink({ text: "Back", href: "describe" }) }}
+  {% if errorList.length %}
+    {{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList, classes: "govuk-!-margin-bottom-4" }) }}
+  {% endif %}
+
+  <h1 class="govuk-heading-m">
+    <span class="govuk-caption-m">Step 3 of 4</span>
+    Change land cover on <span class="app-land-change__parcel">{{ parcel.id }}</span>
+  </h1>
+  <div id="map-button-slot"></div>
+
+  {% call govukInsetText({ classes: "govuk-!-margin-top-0 govuk-!-margin-bottom-4" }) %}
+    <strong>Whole parcel: {{ parcel.area }} ha</strong><br>Land cover now: {{ parcel.covers[0] }}
+  {% endcall %}
+  <p class="govuk-body">You can only change the land cover of a whole parcel.</p>
+
+  {% set coverItems = [{ value: "", text: "Select a land cover" }] %}
+  {% for name in newCovers %}{% set coverItems = (coverItems.push({ value: name, text: name }), coverItems) %}{% endfor %}
+
+  <form method="post" novalidate>
+    {{ govukSelect({
+      id: "sd-new-cover",
+      name: "sd-new-cover",
+      label: { text: "What is the new land cover?", classes: "govuk-label--s" },
+      errorMessage: { text: errors["sd-new-cover"] } if errors["sd-new-cover"],
+      items: coverItems,
+      value: values.newCover
+    }) }}
+
+    {{ dateQuestion({ legend: "When did it change?", values: values, errors: errors }) }}
+
+    {{ govukFileUpload({
+      id: "sd-evidence",
+      name: "sd-evidence",
+      javascript: true,
+      label: { text: "Upload evidence (optional)", classes: "govuk-label--s" },
+      hint: { text: ("You have added " + values.evidence + ". Choose another file to replace it") if values.evidence else "For example, a photo of the field" }
+    }) }}
+
+    {{ govukButton({ text: "Continue" }) }}
+  </form>
+{% endblock %}
+
+{% block pageMapScripts %}
+<script>
+  document.getElementById('sd-new-cover').addEventListener('change', (e) => AppMap.landChange.setNewCover(e.target.value))
+</script>
+{% endblock %}

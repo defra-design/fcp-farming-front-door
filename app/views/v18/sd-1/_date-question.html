@@ -1,0 +1,21 @@
+{#- The date question on each step 3 page. routes.js reads it with readDate() -#}
+{% from "govuk/components/date-input/macro.njk" import govukDateInput %}
+{% macro dateQuestion(params) %}
+  {% set errors = params.errors %}
+  {% set values = params.values %}
+  {% set error = errors["sd-changed-day"] or errors["sd-changed-month"] or errors["sd-changed-year"] %}
+  {#- An error about the day alone marks one box. One about the whole date marks all three -#}
+  {% set whole = errors["sd-changed-day"] and (values.day or not (values.month or values.year)) %}
+  {{ govukDateInput({
+    id: "sd-changed",
+    namePrefix: "sd-changed",
+    fieldset: { legend: { text: params.legend, classes: "govuk-fieldset__legend--s" } },
+    hint: { text: "For example, 27 3 2026" },
+    errorMessage: { text: error } if error,
+    items: [
+      { name: "day", classes: "govuk-input--width-2" + (" govuk-input--error" if errors["sd-changed-day"]), value: values.day },
+      { name: "month", classes: "govuk-input--width-2" + (" govuk-input--error" if whole or errors["sd-changed-month"]), value: values.month },
+      { name: "year", classes: "govuk-input--width-4" + (" govuk-input--error" if whole or errors["sd-changed-year"]), value: values.year }
+    ]
+  }) }}
+{% endmacro %}

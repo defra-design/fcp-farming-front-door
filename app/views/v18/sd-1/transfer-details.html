@@ -1,0 +1,68 @@
+{% extends "v18/sd-1/_map-page.html" %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% set hasErrors = errorList.length > 0 %}
+{% set picked = [] %}
+{% for parcel in leaving %}{% set picked = (picked.push(parcel.ngc), picked) %}{% endfor %}
+{% set mapOptions = { selected: null, picked: picked } %}
+{% set helpTopic = "symbols" %}
+
+{% block title %}What is happening to the land?{% endblock %}
+
+{% block panel %}
+  {{ govukBackLink({ text: "Back", href: "transfer" }) }}
+  {% if errorList.length %}
+    {{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList, classes: "govuk-!-margin-bottom-4" }) }}
+  {% endif %}
+
+  <h1 class="govuk-heading-m">
+    <span class="govuk-caption-m">Step 3 of 4</span>
+    What is happening to {{ leaving[0].id if leaving.length == 1 else "the " + leaving.length + " parcels" }}?
+  </h1>
+  <div id="map-button-slot"></div>
+
+  {#- The same question for a sale and a lease, so only one of the 2 boxes is ever sent -#}
+  {% macro sbiInput(what) %}
+    {{ govukInput({
+      id: "sd-to-sbi" if values.what == what or (what == "sale" and values.what != "lease") else "sd-to-sbi-" + what,
+      name: "sd-to-sbi",
+      label: { text: "SBI of the business taking on the land" },
+      hint: { text: "This is 9 numbers. We will ask the business to accept the land" },
+      classes: "govuk-input--width-10",
+      inputmode: "numeric",
+      spellcheck: false,
+      autocomplete: "off",
+      value: values.toSbi if values.what == what,
+      errorMessage: { text: errors["sd-to-sbi"] } if errors["sd-to-sbi"] and values.what == what
+    }) }}
+  {% endmacro %}
+
+  <form method="post" novalidate>
+    {{ govukRadios({
+      idPrefix: "sd-what",
+      name: "sd-what",
+      classes: "govuk-radios--small",
+      value: values.what,
+      fieldset: { legend: { text: "Select one", classes: "govuk-fieldset__legend--s" } },
+      errorMessage: { text: errors["sd-what"] } if errors["sd-what"],
+      items: [
+        { value: "sale", text: "It has been sold or given away", conditional: { html: sbiInput("sale") } },
+        { value: "lease", text: "It has been leased to another business", conditional: { html: sbiInput("lease") } },
+        { value: "remove", text: "Remove it from my business without transferring it" }
+      ]
+    }) }}
+
+    {{ dateQuestion({ legend: "When did this happen?", values: values, errors: errors }) }}
+    {{ govukButton({ text: "Continue" }) }}
+  </form>
+{% endblock %}
+
+{% block pageMapScripts %}
+<script>
+  // A hidden box would be sent too
+  document.querySelector('.app-map-fullscreen__sidebar form').addEventListener('submit', (e) => {
+    e.target.querySelectorAll('.govuk-radios__conditional--hidden input').forEach(input => { input.disabled = true })
+  })
+  // Coming back with the browser's Back button
+  window.addEventListener('pageshow', () => document.querySelectorAll('input[name="sd-to-sbi"]').forEach(input => { input.disabled = false }))
+</script>
+{% endblock %}
